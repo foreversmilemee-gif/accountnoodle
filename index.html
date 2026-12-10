@@ -464,16 +464,46 @@
 
       <!-- Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="panel-card p-5">
+        <div class="panel-card p-5 lg:col-span-2">
           <h3 class="text-lg font-bold text-slate-100 mb-3">📈 กราฟเปรียบเทียบรายรับ vs รายจ่าย</h3>
           <div class="h-72 relative">
             <canvas id="barComparisonChart"></canvas>
           </div>
         </div>
-        <div class="panel-card p-5">
-          <h3 class="text-lg font-bold text-slate-100 mb-3">🍩 สัดส่วนรายจ่ายแยกตามหมวดหมู่</h3>
+
+        <!-- Income Breakdown Chart with Item / Category Toggle -->
+        <div class="panel-card income-box p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-bold text-emerald-300">💚 รายละเอียดรายรับ</h3>
+            <div class="inline-flex rounded-xl bg-slate-950/80 p-1 border border-emerald-500/35">
+              <button type="button" id="incChartModeItemBtn" onclick="setIncomeChartMode('item')" class="px-3 py-1 rounded-lg text-xs font-bold transition">
+                แยกเทียบแต่ละรายการ
+              </button>
+              <button type="button" id="incChartModeCatBtn" onclick="setIncomeChartMode('category')" class="px-3 py-1 rounded-lg text-xs font-bold transition">
+                เทียบหมวดหมู่
+              </button>
+            </div>
+          </div>
           <div class="h-72 relative">
-            <canvas id="expenseCategoryChart"></canvas>
+            <canvas id="incomeDetailChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Expense Breakdown Chart with Item / Category Toggle -->
+        <div class="panel-card expense-box p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-bold text-rose-300">❤️ รายละเอียดรายจ่าย</h3>
+            <div class="inline-flex rounded-xl bg-slate-950/80 p-1 border border-rose-500/35">
+              <button type="button" id="expChartModeItemBtn" onclick="setExpenseChartMode('item')" class="px-3 py-1 rounded-lg text-xs font-bold transition">
+                แยกเทียบแต่ละรายการ
+              </button>
+              <button type="button" id="expChartModeCatBtn" onclick="setExpenseChartMode('category')" class="px-3 py-1 rounded-lg text-xs font-bold transition">
+                เทียบหมวดหมู่
+              </button>
+            </div>
+          </div>
+          <div class="h-72 relative">
+            <canvas id="expenseDetailChart"></canvas>
           </div>
         </div>
       </div>
@@ -757,10 +787,13 @@ function doPost(e) {
     let selectedChannelFilter = 'ALL';
     let selectedCategoryFilter = 'ALL';
     let summaryFilterMode = 'all';
+    let incomeChartMode = 'item';
+    let expenseChartMode = 'item';
     let activeCalendarTargetId = null;
     let activeCalendarType = 'date';
     let barChartInstance = null;
-    let pieChartInstance = null;
+    let incomeDetailChartInstance = null;
+    let expenseDetailChartInstance = null;
 
     let draggedTxId = null;
     let draggedStaffId = null;
@@ -1981,6 +2014,51 @@ function doPost(e) {
       renderSummaryPage();
     }
 
+    function setIncomeChartMode(mode) {
+      incomeChartMode = mode === 'category' ? 'category' : 'item';
+      updateBreakdownToggleButtons();
+      if (currentPage === 'summary') renderSummaryPage();
+    }
+
+    function setExpenseChartMode(mode) {
+      expenseChartMode = mode === 'category' ? 'category' : 'item';
+      updateBreakdownToggleButtons();
+      if (currentPage === 'summary') renderSummaryPage();
+    }
+
+    function updateBreakdownToggleButtons() {
+      const incItemBtn = document.getElementById('incChartModeItemBtn');
+      const incCatBtn = document.getElementById('incChartModeCatBtn');
+      if (incItemBtn && incCatBtn) {
+        incItemBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold transition ' +
+          (incomeChartMode === 'item' ? 'bg-emerald-500 text-slate-950' : 'text-emerald-200 hover:bg-emerald-950/60');
+        incCatBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold transition ' +
+          (incomeChartMode === 'category' ? 'bg-emerald-500 text-slate-950' : 'text-emerald-200 hover:bg-emerald-950/60');
+      }
+
+      const expItemBtn = document.getElementById('expChartModeItemBtn');
+      const expCatBtn = document.getElementById('expChartModeCatBtn');
+      if (expItemBtn && expCatBtn) {
+        expItemBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold transition ' +
+          (expenseChartMode === 'item' ? 'bg-rose-500 text-white' : 'text-rose-200 hover:bg-rose-950/60');
+        expCatBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold transition ' +
+          (expenseChartMode === 'category' ? 'bg-rose-500 text-white' : 'text-rose-200 hover:bg-rose-950/60');
+      }
+    }
+
+    function aggregateBreakdown(entries, mode) {
+      const totals = {};
+      (entries || []).forEach(tx => {
+        const key = mode === 'category'
+          ? ((tx.category || '').trim() || 'ไม่ระบุหมวดหมู่')
+          : ((tx.title || '').trim() || 'ไม่ระบุรายการ');
+        totals[key] = Math.round(((totals[key] || 0) + (Number(tx.amount) || 0)) * 100) / 100;
+      });
+      const labels = Object.keys(totals);
+      const values = labels.map(k => totals[k]);
+      return { labels, values };
+    }
+
     function filterTransactionsForSummary() {
       const dailyVal = document.getElementById('sumDailyDateInput')?.value || getTodayDDMMYYYY();
       const startISO = ddmmyyyyToISO(document.getElementById('sumRangeStartInput')?.value || getTodayDDMMYYYY());
@@ -2007,6 +2085,7 @@ function doPost(e) {
     }
 
     function renderSummaryPage() {
+      updateBreakdownToggleButtons();
       const list = filterTransactionsForSummary();
       const incomes = list.filter(t => t.type === 'income');
       const expenses = list.filter(t => t.type === 'expense');
@@ -2046,12 +2125,12 @@ function doPost(e) {
         plText.className = 'text-3xl font-bold mt-1 text-slate-200';
       }
 
-      renderSummaryCharts(list, expenses);
+      renderSummaryCharts(list, incomes, expenses);
       renderSummaryBreakdownBox('summaryIncomeBreakdown', incomes, true);
       renderSummaryBreakdownBox('summaryExpenseBreakdown', expenses, false);
     }
 
-    function renderSummaryCharts(list, expenses) {
+    function renderSummaryCharts(list, incomes, expenses) {
       if (typeof Chart === 'undefined') return;
       try {
         const dateSet = Array.from(new Set(list.map(t => t.date))).sort((a, b) => ddmmyyyyToISO(a).localeCompare(ddmmyyyyToISO(b)));
@@ -2085,33 +2164,62 @@ function doPost(e) {
           });
         }
 
-        const catMap = {};
-        expenses.forEach(e => {
-          const cat = e.category || 'อื่นๆ';
-          catMap[cat] = Math.round(((catMap[cat] || 0) + (Number(e.amount) || 0)) * 100) / 100;
-        });
-        const catLabels = Object.keys(catMap);
-        const catValues = catLabels.map(k => catMap[k]);
-
-        const pieCtx = document.getElementById('expenseCategoryChart')?.getContext('2d');
-        if (pieChartInstance) {
-          pieChartInstance.destroy();
-          pieChartInstance = null;
+        const incAgg = aggregateBreakdown(incomes, incomeChartMode);
+        const incCtx = document.getElementById('incomeDetailChart')?.getContext('2d');
+        if (incomeDetailChartInstance) {
+          incomeDetailChartInstance.destroy();
+          incomeDetailChartInstance = null;
         }
-        if (pieCtx) {
-          pieChartInstance = new Chart(pieCtx, {
-            type: 'doughnut',
+        if (incCtx) {
+          incomeDetailChartInstance = new Chart(incCtx, {
+            type: 'bar',
             data: {
-              labels: catLabels.length ? catLabels : ['ไม่มีรายจ่าย'],
+              labels: incAgg.labels.length ? incAgg.labels : ['ไม่มีรายรับ'],
               datasets: [{
-                data: catValues.length ? catValues : [1],
-                backgroundColor: ['#fb7185', '#fbbf24', '#38bdf8', '#c084fc', '#34d399', '#f97316']
+                label: incomeChartMode === 'category' ? 'ยอดรายรับตามหมวดหมู่ (บาท)' : 'ยอดรายรับแยกรายการ (บาท)',
+                data: incAgg.values.length ? incAgg.values : [0],
+                backgroundColor: ['rgba(52, 211, 153, 0.85)', 'rgba(16, 185, 129, 0.85)', 'rgba(45, 212, 191, 0.85)', 'rgba(56, 189, 248, 0.85)', 'rgba(163, 230, 53, 0.85)'],
+                borderRadius: 6
               }]
             },
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              plugins: { legend: { position: 'bottom', labels: { color: '#e2e8f0' } } }
+              plugins: { legend: { labels: { color: '#e2e8f0' } } },
+              scales: {
+                x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                y: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } }
+              }
+            }
+          });
+        }
+
+        const expAgg = aggregateBreakdown(expenses, expenseChartMode);
+        const expCtx = document.getElementById('expenseDetailChart')?.getContext('2d');
+        if (expenseDetailChartInstance) {
+          expenseDetailChartInstance.destroy();
+          expenseDetailChartInstance = null;
+        }
+        if (expCtx) {
+          expenseDetailChartInstance = new Chart(expCtx, {
+            type: 'bar',
+            data: {
+              labels: expAgg.labels.length ? expAgg.labels : ['ไม่มีรายจ่าย'],
+              datasets: [{
+                label: expenseChartMode === 'category' ? 'ยอดรายจ่ายตามหมวดหมู่ (บาท)' : 'ยอดรายจ่ายแยกรายการ (บาท)',
+                data: expAgg.values.length ? expAgg.values : [0],
+                backgroundColor: ['rgba(251, 113, 133, 0.85)', 'rgba(244, 63, 94, 0.85)', 'rgba(251, 191, 36, 0.85)', 'rgba(192, 132, 252, 0.85)', 'rgba(249, 115, 22, 0.85)'],
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: '#e2e8f0' } } },
+              scales: {
+                x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+                y: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } }
+              }
             }
           });
         }
