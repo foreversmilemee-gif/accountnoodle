@@ -2501,5 +2501,13 @@ function doPost(e) {
       }
     });
   </script>
+  <script>
+    // ลงทะเบียน Service Worker เพื่อให้ติดตั้งเป็นแอปและเปิดแบบออฟไลน์ได้
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((err) => console.warn('SW register failed', err));
+      });
+    }
+  </script>
 </body>
 </html>
