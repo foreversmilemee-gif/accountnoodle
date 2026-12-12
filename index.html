@@ -468,6 +468,28 @@
         </div>
       </div>
 
+      <!-- Cycle profit (day 5 to day 4 of next month) -->
+      <div class="panel-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-lg font-bold text-slate-100">🗓️ กำไรแต่ละรอบ (วันที่ 5 – วันที่ 4 ของเดือนถัดไป)</h3>
+          <span class="text-xs text-slate-300">หักเงินหมุน 30,000 ฿ ทุกรอบ · ค่าเช่า 20,000 ฿ อยู่ในรายจ่าย</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-slate-300 text-xs">
+              <tr class="border-b border-slate-700">
+                <th class="text-left py-2 pr-2">รอบ</th>
+                <th class="text-right py-2 px-2">รายรับ</th>
+                <th class="text-right py-2 px-2">รายจ่าย</th>
+                <th class="text-right py-2 px-2">เงินหมุนเหลือ</th>
+                <th class="text-right py-2 pl-2">กำไรโอนเข้าบัญชี</th>
+              </tr>
+            </thead>
+            <tbody id="cycleTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="panel-card p-5 lg:col-span-2">
@@ -619,19 +641,43 @@ function getStoreSheet_() {
 }
 
 function readLatestPayload_() {
-  const sheet = getStoreSheet_();
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return null;
-  const raw = sheet.getRange(2, 3).getValue();
-  if (!raw) return null;
-  const parsed = JSON.parse(raw);
-  return parsed && parsed.data ? parsed.data : parsed;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = getStoreSheet_();
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return null;
+    const cells = sheet.getRange(2, 3, lastRow - 1, 1).getValues();
+    const raw = cells.map(function (r) { return r[0]; }).join('');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.data ? parsed.data : parsed;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
+// Google Sheets เก็บได้เซลล์ละไม่เกิน 50,000 ตัวอักษร จึงแบ่งข้อมูลเป็นหลายแถว
+const CHUNK_SIZE = 40000;
+
 function writeLatestPayload_(rawBody) {
-  const sheet = getStoreSheet_();
-  const nowIso = new Date().toISOString();
-  sheet.getRange('A2:C2').setValues([['LATEST_STATE', nowIso, rawBody]]);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = getStoreSheet_();
+    const nowIso = new Date().toISOString();
+    const rows = [];
+    for (let i = 0, n = 1; i < rawBody.length; i += CHUNK_SIZE, n++) {
+      rows.push(['LATEST_STATE_' + n, nowIso, rawBody.substring(i, i + CHUNK_SIZE)]);
+    }
+    if (!rows.length) rows.push(['LATEST_STATE_1', nowIso, '']);
+    const lastRow = sheet.getLastRow();
+    if (lastRow > 1) sheet.getRange(2, 1, lastRow - 1, 3).clearContent();
+    sheet.getRange(2, 3, rows.length, 1).setNumberFormat('@');
+    sheet.getRange(2, 1, rows.length, 3).setValues(rows);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function doGet(e) {
@@ -724,6 +770,7 @@ function doPost(e) {
       const today = getTodayDDMMYYYY();
       const month = getCurrentMMYYYY();
       return {
+        updatedAt: '',
         titles: {
           storeTitle: 'โปรแกรมบัญชีร้านก๋วยเตี๋ยวอัญยงค์',
           incomeBoxTitle: 'รายรับ (ฝั่งซ้าย)',
@@ -732,54 +779,85 @@ function doPost(e) {
         },
         incomeItems: [
           'ขายหน้าร้าน',
-          'ยอดโอน QR ลูกค้าหน้าร้าน',
-          'ขายเดลิเวอรี GrabFood',
-          'ขายเดลิเวอรี LINE MAN',
-          'เครื่องดื่ม/ของหวาน'
+          'Grab',
+          'LINE MAN',
+          'Shopee Food',
+          'ไทยช่วยไทย',
+          'เป๋าตัง',
+          'G-Wallet',
+          'รายรับอื่นๆ'
         ],
         expenseItems: [
-          'วัตถุดิบสด',
-          'เครื่องปรุง/เส้น',
-          'ค่าแก๊ส/น้ำ/ไฟ',
+          'วัตถุดิบ/เครื่องปรุง',
+          'บรรจุภัณฑ์/วัสดุ',
+          'แก๊ส',
+          'ค่าน้ำ/ไฟ/เน็ต',
+          'น้ำแข็ง/วัสดุสิ้นเปลือง',
+          'เครื่องดื่ม (ซื้อเข้าร้าน)',
           'เงินเดือน/เบิกล่วงหน้า',
+          'ค่าอาหารพนักงาน',
+          'ค่าซ่อม/ลอกท่อ/ป้าย',
+          'ค่าขนส่ง/น้ำมันรถ',
+          'ค่าเช่า',
+          'ค่ามัดจำ/รีโนเวท',
+          'เงินหาย/เงินขาด',
           'ค่าใช้จ่ายอื่นๆ'
         ],
-        channels: ['เงินสดหน้าร้าน', 'โอนเงิน/QR', 'GrabFood', 'LINE MAN'],
-        incomeCategories: ['ขายหน้าร้าน', 'ขายเดลิเวอรี', 'เครื่องดื่ม/ของหวาน', 'รายรับอื่นๆ'],
-        expenseCategories: ['วัตถุดิบสด', 'เครื่องปรุง/เส้น', 'ค่าแก๊ส/น้ำ/ไฟ', 'เงินเดือน/เบิกล่วงหน้า', 'ค่าใช้จ่ายอื่นๆ'],
+        channels: ['เงินสดหน้าร้าน', 'โอนเงิน/QR', 'แอปเดลิเวอรี่'],
+        incomeCategories: ['ขายหน้าร้าน', 'แอปเดลิเวอรี่', 'รายรับอื่นๆ'],
+        expenseCategories: [
+          'วัตถุดิบ/เครื่องปรุง',
+          'บรรจุภัณฑ์/วัสดุ',
+          'แก๊ส',
+          'ค่าน้ำ/ไฟ/เน็ต',
+          'น้ำแข็ง/วัสดุสิ้นเปลือง',
+          'เครื่องดื่ม (ซื้อเข้าร้าน)',
+          'เงินเดือน/เบิกล่วงหน้า',
+          'ค่าอาหารพนักงาน',
+          'ค่าซ่อม/ลอกท่อ/ป้าย',
+          'ค่าขนส่ง/น้ำมันรถ',
+          'ค่าเช่า',
+          'ค่ามัดจำ/รีโนเวท',
+          'เงินหาย/เงินขาด',
+          'ค่าใช้จ่ายอื่นๆ'
+        ],
         syncSettings: {
           incomeItemCategory: false,
           expenseItemCategory: false
         },
         incomeItemCategoryMap: {
           'ขายหน้าร้าน': 'ขายหน้าร้าน',
-          'ยอดโอน QR ลูกค้าหน้าร้าน': 'ขายหน้าร้าน',
-          'ขายเดลิเวอรี GrabFood': 'ขายเดลิเวอรี',
-          'ขายเดลิเวอรี LINE MAN': 'ขายเดลิเวอรี',
-          'เครื่องดื่ม/ของหวาน': 'เครื่องดื่ม/ของหวาน'
+          'Grab': 'แอปเดลิเวอรี่',
+          'LINE MAN': 'แอปเดลิเวอรี่',
+          'Shopee Food': 'แอปเดลิเวอรี่',
+          'ไทยช่วยไทย': 'แอปเดลิเวอรี่',
+          'เป๋าตัง': 'แอปเดลิเวอรี่',
+          'G-Wallet': 'แอปเดลิเวอรี่',
+          'รายรับอื่นๆ': 'รายรับอื่นๆ'
         },
         expenseItemCategoryMap: {
-          'วัตถุดิบสด': 'วัตถุดิบสด',
-          'เครื่องปรุง/เส้น': 'เครื่องปรุง/เส้น',
-          'ค่าแก๊ส/น้ำ/ไฟ': 'ค่าแก๊ส/น้ำ/ไฟ',
+          'วัตถุดิบ/เครื่องปรุง': 'วัตถุดิบ/เครื่องปรุง',
+          'บรรจุภัณฑ์/วัสดุ': 'บรรจุภัณฑ์/วัสดุ',
+          'แก๊ส': 'แก๊ส',
+          'ค่าน้ำ/ไฟ/เน็ต': 'ค่าน้ำ/ไฟ/เน็ต',
+          'น้ำแข็ง/วัสดุสิ้นเปลือง': 'น้ำแข็ง/วัสดุสิ้นเปลือง',
+          'เครื่องดื่ม (ซื้อเข้าร้าน)': 'เครื่องดื่ม (ซื้อเข้าร้าน)',
           'เงินเดือน/เบิกล่วงหน้า': 'เงินเดือน/เบิกล่วงหน้า',
+          'ค่าอาหารพนักงาน': 'ค่าอาหารพนักงาน',
+          'ค่าซ่อม/ลอกท่อ/ป้าย': 'ค่าซ่อม/ลอกท่อ/ป้าย',
+          'ค่าขนส่ง/น้ำมันรถ': 'ค่าขนส่ง/น้ำมันรถ',
+          'ค่าเช่า': 'ค่าเช่า',
+          'ค่ามัดจำ/รีโนเวท': 'ค่ามัดจำ/รีโนเวท',
+          'เงินหาย/เงินขาด': 'เงินหาย/เงินขาด',
           'ค่าใช้จ่ายอื่นๆ': 'ค่าใช้จ่ายอื่นๆ'
         },
-        transactions: [
-          { id: 'tx-1', type: 'income', date: today, title: 'ยอดขายก๋วยเตี๋ยวรอบเช้า-เที่ยง', amount: 1850, channel: 'เงินสดหน้าร้าน', category: 'ขายหน้าร้าน' },
-          { id: 'tx-2', type: 'income', date: today, title: 'ยอดโอน QR ลูกค้าหน้าร้าน', amount: 1420, channel: 'โอนเงิน/QR', category: 'ขายหน้าร้าน' },
-          { id: 'tx-3', type: 'income', date: today, title: 'ยอดขายเดลิเวอรี GrabFood', amount: 960, channel: 'GrabFood', category: 'ขายเดลิเวอรี' },
-          { id: 'tx-4', type: 'expense', date: today, title: 'ซื้อหมูสด เนื้อตุ๋น และลูกชิ้น', amount: 650, channel: 'เงินสดหน้าร้าน', category: 'วัตถุดิบสด' },
-          { id: 'tx-5', type: 'expense', date: today, title: 'ซื้อเส้นก๋วยเตี๋ยว ถั่วงอก ผักบุ้ง', amount: 310, channel: 'โอนเงิน/QR', category: 'เครื่องปรุง/เส้น' }
-        ],
+        transactions: [],
         staff: [
           { id: 'st-1', name: 'อันยอง', baseSalary: 12000 },
-          { id: 'st-2', name: 'เอ๋', baseSalary: 11500 },
-          { id: 'st-3', name: 'มินตรา', baseSalary: 11500 }
+          { id: 'st-2', name: 'มินตรา', baseSalary: 13000 },
+          { id: 'st-3', name: 'เอ๋', baseSalary: 12000 }
         ],
-        payrollRecords: [
-          { id: 'pr-1', staffId: 'st-1', staffName: 'อันยอง', actionType: 'advance', amount: 500, date: today, cycleMonth: month, note: 'เบิกล่วงหน้าระหว่างเดือน', linkedTxId: null }
-        ],
+        payrollRecords: [],
         driveSettings: {
           webAppUrl: DEFAULT_WEB_APP_URL,
           autoSync: true
@@ -860,6 +938,7 @@ function doPost(e) {
         ? String(incoming.driveSettings.webAppUrl).trim()
         : '';
       appState = {
+        updatedAt: incoming.updatedAt || '',
         titles: Object.assign({}, def.titles, incoming.titles || {}),
         incomeItems: Array.isArray(incoming.incomeItems) && incoming.incomeItems.length ? incoming.incomeItems : def.incomeItems,
         expenseItems: Array.isArray(incoming.expenseItems) && incoming.expenseItems.length ? incoming.expenseItems : def.expenseItems,
@@ -884,7 +963,7 @@ function doPost(e) {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           appState = buildDefaultState();
-          saveState(false);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
           return;
         }
         const parsed = JSON.parse(raw);
@@ -895,6 +974,7 @@ function doPost(e) {
         }
 
         appState = {
+          updatedAt: parsed.updatedAt || '',
           titles: Object.assign({}, def.titles, parsed.titles || {}),
           incomeItems: Array.isArray(parsed.incomeItems) && parsed.incomeItems.length ? parsed.incomeItems : def.incomeItems,
           expenseItems: Array.isArray(parsed.expenseItems) && parsed.expenseItems.length ? parsed.expenseItems : def.expenseItems,
@@ -918,6 +998,7 @@ function doPost(e) {
 
     function saveState(triggerAutoSync = true) {
       try {
+        if (triggerAutoSync) appState.updatedAt = new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         if (triggerAutoSync && appState.driveSettings && appState.driveSettings.autoSync && getActiveWebAppUrl()) {
           syncToGoogleDrive(true);
@@ -1943,12 +2024,22 @@ function doPost(e) {
       const st = appState.staff.find(s => s.id === staffId);
       if (!st) return;
       const dateStr = document.getElementById(`staffDate-${staffId}`)?.value || getTodayDDMMYYYY();
-      const amount = Math.round((parseFloat(document.getElementById(`staffAmount-${staffId}`)?.value) || 0) * 100) / 100;
       const note = (document.getElementById(`staffNote-${staffId}`)?.value || '').trim();
       const cycleMonth = document.getElementById('payrollCycleMonthInput')?.value || getCurrentMMYYYY();
 
+      let amount;
+      if (actionType === 'payout') {
+        // จ่ายเงินเดือน: ใช้ยอดคงเหลือ = เงินเดือน - เบิกล่วงหน้า - จ่ายแล้วในรอบนี้ (ไม่ต้องพิมพ์)
+        const cycleRecs = appState.payrollRecords.filter(r => r.staffId === st.id && r.cycleMonth === cycleMonth);
+        const advanced = cycleRecs.filter(r => r.actionType === 'advance').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const paidOut = cycleRecs.filter(r => r.actionType === 'payout').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        amount = Math.max(0, Math.round(((Number(st.baseSalary) || 0) - advanced - paidOut) * 100) / 100);
+      } else {
+        amount = Math.round((parseFloat(document.getElementById(`staffAmount-${staffId}`)?.value) || 0) * 100) / 100;
+      }
+
       if (amount <= 0) {
-        alert('กรุณากรอกจำนวนเงินที่มากกว่า 0');
+        alert(actionType === 'payout' ? 'ไม่มียอดคงเหลือให้จ่ายในรอบนี้' : 'กรุณากรอกจำนวนเงินที่มากกว่า 0');
         return;
       }
 
@@ -2090,8 +2181,60 @@ function doPost(e) {
       });
     }
 
+    const WORKING_CAPITAL = 30000;
+
+    // Cycle = day 5 of a month up to day 4 of the next month. Returns "YYYY-MM" of the cycle start.
+    function getCycleKey(ddmmyyyy) {
+      const parts = (ddmmyyyy || '').split('/');
+      if (parts.length !== 3) return null;
+      let day = parseInt(parts[0], 10), month = parseInt(parts[1], 10), year = parseInt(parts[2], 10);
+      if (!day || !month || !year) return null;
+      if (day < 5) { month -= 1; if (month === 0) { month = 12; year -= 1; } }
+      return `${year}-${String(month).padStart(2, '0')}`;
+    }
+
+    function renderCycleTable() {
+      const body = document.getElementById('cycleTableBody');
+      if (!body) return;
+      const cycles = {};
+      (appState.transactions || []).forEach(tx => {
+        const key = getCycleKey(tx.date);
+        if (!key) return;
+        if (!cycles[key]) cycles[key] = { income: 0, expense: 0 };
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'income') cycles[key].income += amt; else cycles[key].expense += amt;
+      });
+      const keys = Object.keys(cycles).sort();
+      if (!keys.length) {
+        body.innerHTML = '<tr><td colspan="5" class="py-3 text-center text-slate-400">ยังไม่มีรายการ</td></tr>';
+        return;
+      }
+      const thMonths = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const todayKey = getCycleKey(getTodayDDMMYYYY());
+      body.innerHTML = keys.map(key => {
+        const [y, m] = key.split('-').map(Number);
+        const nextM = m === 12 ? 1 : m + 1;
+        const nextY = m === 12 ? y + 1 : y;
+        const label = `5 ${thMonths[m]} ${y + 543} – 4 ${thMonths[nextM]} ${nextY + 543}`;
+        const c = cycles[key];
+        const income = Math.round(c.income * 100) / 100;
+        const expense = Math.round(c.expense * 100) / 100;
+        const profit = Math.round((income - expense - WORKING_CAPITAL) * 100) / 100;
+        const open = key === todayKey ? ' <span class="text-xs text-amber-300">(ยังไม่ปิดรอบ)</span>' : '';
+        const cls = profit < 0 ? 'text-rose-300' : 'text-emerald-300';
+        return `<tr class="border-b border-slate-800">
+          <td class="py-2 pr-2">${label}${open}</td>
+          <td class="text-right py-2 px-2 text-emerald-300">${formatMoney(income)}</td>
+          <td class="text-right py-2 px-2 text-rose-300">${formatMoney(expense)}</td>
+          <td class="text-right py-2 px-2">${formatMoney(WORKING_CAPITAL)}</td>
+          <td class="text-right py-2 pl-2 font-bold ${cls}">${formatMoney(profit)}</td>
+        </tr>`;
+      }).reverse().join('');
+    }
+
     function renderSummaryPage() {
       updateBreakdownToggleButtons();
+      renderCycleTable();
       const list = filterTransactionsForSummary();
       const incomes = list.filter(t => t.type === 'income');
       const expenses = list.filter(t => t.type === 'expense');
@@ -2305,7 +2448,8 @@ function doPost(e) {
           if (!applyIncomingStateData(incoming)) {
             throw new Error('โครงสร้างไฟล์สำรองไม่ถูกต้อง');
           }
-          saveState(false);
+          appState.updatedAt = new Date().toISOString();
+          saveState();
           refreshAllUI();
           showSyncStatus(`นำเข้าข้อมูลจากไฟล์ "${file.name}" เรียบร้อยแล้ว`);
         } catch (err) {
@@ -2387,10 +2531,18 @@ function doPost(e) {
       if (!url) return false;
       try {
         const remoteData = await syncPull();
-        if (remoteData && Array.isArray(remoteData.transactions) && remoteData.transactions.length > 0) {
-          const currentSerialized = JSON.stringify(appState.transactions);
-          const remoteSerialized = JSON.stringify(remoteData.transactions);
-          if (currentSerialized !== remoteSerialized) {
+        if (remoteData && Array.isArray(remoteData.transactions)) {
+          const remoteTime = remoteData.updatedAt || '';
+          const localTime = appState.updatedAt || '';
+          const remoteNewer = !localTime || remoteTime > localTime;
+          const syncedKeys = ['transactions', 'payrollRecords', 'staff', 'channels', 'incomeCategories', 'expenseCategories', 'incomeItems', 'expenseItems', 'incomeItemCategoryMap', 'expenseItemCategoryMap', 'titles'];
+          const differs = syncedKeys.some(k => JSON.stringify(appState[k]) !== JSON.stringify(remoteData[k]));
+          if (!remoteNewer && differs && localTime > remoteTime && appState.driveSettings && appState.driveSettings.autoSync) {
+            // ข้อมูลในเครื่องใหม่กว่าชีต (เช่น แก้ตอนออฟไลน์หรือส่งไม่สำเร็จ) ให้ส่งขึ้นชีต
+            syncToGoogleDrive(true);
+            return false;
+          }
+          if (remoteNewer && differs) {
             if (applyIncomingStateData(remoteData)) {
               localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
               refreshAllUI();

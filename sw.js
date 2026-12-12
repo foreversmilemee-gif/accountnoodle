@@ -1,6 +1,6 @@
 // Service Worker: เก็บไฟล์ของแอปและไลบรารีภายนอกไว้ในเครื่อง เพื่อให้เปิดได้แม้เน็ตหลุด
 // เมื่อแก้ไขไฟล์ในโปรแกรม ให้เพิ่มเลขเวอร์ชันในชื่อ CACHE_NAME เพื่อให้เครื่องดึงของใหม่
-const CACHE_NAME = 'noodle-accounting-v1';
+const CACHE_NAME = 'noodle-accounting-v3';
 
 const LOCAL_ASSETS = [
   './',
