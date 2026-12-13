@@ -161,6 +161,69 @@
         </div>
       </div>
 
+      <!-- Display selection & filters toolbar (top of page) -->
+      <div class="panel-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/80 pb-3">
+          <h3 class="text-lg font-bold text-slate-100">🔍 เลือกแสดงผล & ตัวกรอง</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="modeDailyBtn" onclick="setLedgerDateMode('daily')" class="px-3.5 py-2 rounded-xl font-semibold text-sm border transition">รายวัน</button>
+            <button type="button" id="modeWeekBtn" onclick="setLedgerDateMode('week')" class="px-3.5 py-2 rounded-xl font-semibold text-sm border transition">รายสัปดาห์</button>
+            <button type="button" id="modeMonthBtn" onclick="setLedgerDateMode('month')" class="px-3.5 py-2 rounded-xl font-semibold text-sm border transition">รายเดือน (รอบ 6–5)</button>
+            <button type="button" id="modeAllBtn" onclick="setLedgerDateMode('all')" class="px-3.5 py-2 rounded-xl font-semibold text-sm border transition">ทั้งหมด</button>
+            <button type="button" id="modeRangeBtn" onclick="setLedgerDateMode('range')" class="px-3.5 py-2 rounded-xl font-semibold text-sm border transition">เลือกช่วงเวลา</button>
+          </div>
+        </div>
+
+        <!-- Single Date Picker Panel -->
+        <div id="ledgerSingleDatePanel" class="hidden flex flex-wrap items-center gap-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
+          <span id="ledgerSingleDateLabel" class="text-sm font-semibold text-sky-300">เลือกวันที่:</span>
+          <div class="relative flex items-center">
+            <input type="text" id="ledgerSingleDateInput" readonly class="input-dark pr-10 w-40 text-center font-semibold" />
+            <button type="button" onclick="openCalendarModal('ledgerSingleDateInput', 'date')" class="absolute right-1.5 px-2 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">📅</button>
+          </div>
+          <button type="button" onclick="renderLedger()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm">แสดงรายการ</button>
+          <span id="ledgerSingleRangeNote" class="text-sm font-semibold text-sky-200"></span>
+        </div>
+
+        <!-- Month (accounting cycle 6-5) Panel -->
+        <div id="ledgerMonthPanel" class="hidden flex flex-wrap items-center gap-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
+          <span class="text-sm font-semibold text-violet-300">เลือกเดือนที่เริ่มรอบ (MM/YYYY):</span>
+          <div class="relative flex items-center">
+            <input type="text" id="ledgerMonthInput" readonly class="input-dark pr-10 w-36 text-center font-semibold" />
+            <button type="button" onclick="openCalendarModal('ledgerMonthInput', 'month')" class="absolute right-1.5 px-2 py-1 rounded-md bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">📅</button>
+          </div>
+          <button type="button" onclick="renderLedger()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-sm">แสดงรายการ</button>
+          <div id="ledgerMonthNote" class="w-full"></div>
+        </div>
+
+        <!-- Date Range Picker Panel -->
+        <div id="ledgerRangeDatePanel" class="hidden flex flex-wrap items-center gap-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
+          <span class="text-sm font-semibold text-amber-300">วันที่เริ่มต้น:</span>
+          <div class="relative flex items-center">
+            <input type="text" id="ledgerRangeStartInput" readonly class="input-dark pr-10 w-40 text-center font-semibold" />
+            <button type="button" onclick="openCalendarModal('ledgerRangeStartInput', 'date')" class="absolute right-1.5 px-2 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">📅</button>
+          </div>
+          <span class="text-sm font-semibold text-amber-300">ถึงวันที่ปลายทาง:</span>
+          <div class="relative flex items-center">
+            <input type="text" id="ledgerRangeEndInput" readonly class="input-dark pr-10 w-40 text-center font-semibold" />
+            <button type="button" onclick="openCalendarModal('ledgerRangeEndInput', 'date')" class="absolute right-1.5 px-2 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">📅</button>
+          </div>
+          <button type="button" onclick="renderLedger()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">ดูย้อนหลัง</button>
+        </div>
+
+        <!-- Channel Pills -->
+        <div class="space-y-2">
+          <div class="text-sm font-semibold text-slate-300">กรองตามช่องทาง:</div>
+          <div id="channelFilterPills" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="space-y-2">
+          <div class="text-sm font-semibold text-slate-300">กรองตามหมวดหมู่:</div>
+          <div id="categoryFilterPills" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+      </div>
+
       <!-- Entry Boxes: Green Income Left / Red Expense Right -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Income Entry Box -->
@@ -305,64 +368,11 @@
               <div id="ledgerExpenseTotal" class="text-xl font-bold text-rose-300">0.00 ฿</div>
             </div>
           </div>
+          <div id="reserveLedgerBox" class="mb-4"></div>
           <div id="expenseListContainer" class="space-y-4 max-h-[620px] overflow-y-auto scroll-area pr-1"></div>
         </div>
       </div>
 
-      <!-- Historical Lookup & Filters Toolbar -->
-      <div class="panel-card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/80 pb-3">
-          <h3 class="text-lg font-bold text-slate-100">🔍 ค้นหาสมุดบัญชีดูย้อนหลัง & ตัวกรอง</h3>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="modeAllBtn" onclick="setLedgerDateMode('all')" class="px-3.5 py-2 rounded-xl font-semibold text-sm border transition">
-              ดูทั้งหมด
-            </button>
-            <button type="button" id="modeSingleBtn" onclick="setLedgerDateMode('single')" class="px-3.5 py-2 rounded-xl font-semibold text-sm border transition">
-              เลือกวันที่เฉพาะเจาะจง
-            </button>
-            <button type="button" id="modeRangeBtn" onclick="setLedgerDateMode('range')" class="px-3.5 py-2 rounded-xl font-semibold text-sm border transition">
-              เลือกวันที่เท่าไรถึงเท่าไร (ดูย้อนหลัง)
-            </button>
-          </div>
-        </div>
-
-        <!-- Single Date Picker Panel -->
-        <div id="ledgerSingleDatePanel" class="hidden flex flex-wrap items-center gap-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
-          <span class="text-sm font-semibold text-sky-300">เลือกวันที่เฉพาะเจาะจง:</span>
-          <div class="relative flex items-center">
-            <input type="text" id="ledgerSingleDateInput" readonly class="input-dark pr-10 w-40 text-center font-semibold" />
-            <button type="button" onclick="openCalendarModal('ledgerSingleDateInput', 'date')" class="absolute right-1.5 px-2 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">📅</button>
-          </div>
-          <button type="button" onclick="renderLedger()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm">แสดงรายการ</button>
-        </div>
-
-        <!-- Date Range Picker Panel -->
-        <div id="ledgerRangeDatePanel" class="hidden flex flex-wrap items-center gap-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
-          <span class="text-sm font-semibold text-amber-300">วันที่เริ่มต้น:</span>
-          <div class="relative flex items-center">
-            <input type="text" id="ledgerRangeStartInput" readonly class="input-dark pr-10 w-40 text-center font-semibold" />
-            <button type="button" onclick="openCalendarModal('ledgerRangeStartInput', 'date')" class="absolute right-1.5 px-2 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">📅</button>
-          </div>
-          <span class="text-sm font-semibold text-amber-300">ถึงวันที่ปลายทาง:</span>
-          <div class="relative flex items-center">
-            <input type="text" id="ledgerRangeEndInput" readonly class="input-dark pr-10 w-40 text-center font-semibold" />
-            <button type="button" onclick="openCalendarModal('ledgerRangeEndInput', 'date')" class="absolute right-1.5 px-2 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">📅</button>
-          </div>
-          <button type="button" onclick="renderLedger()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">ดูย้อนหลัง</button>
-        </div>
-
-        <!-- Channel Pills -->
-        <div class="space-y-2">
-          <div class="text-sm font-semibold text-slate-300">กรองตามช่องทาง:</div>
-          <div id="channelFilterPills" class="flex flex-wrap items-center gap-2"></div>
-        </div>
-
-        <!-- Category Pills -->
-        <div class="space-y-2">
-          <div class="text-sm font-semibold text-slate-300">กรองตามหมวดหมู่:</div>
-          <div id="categoryFilterPills" class="flex flex-wrap items-center gap-2"></div>
-        </div>
-      </div>
     </section>
 
     <!-- PAGE 2: PAYROLL -->
@@ -406,20 +416,23 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-2xl font-bold text-sky-300">📊 สรุปกำไร-ขาดทุน และกราฟวิเคราะห์</h2>
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="sumModeAllBtn" onclick="setSummaryFilterMode('all')" class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition">ทั้งหมด</button>
             <button type="button" id="sumModeDailyBtn" onclick="setSummaryFilterMode('daily')" class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition">รายวัน</button>
-            <button type="button" id="sumModeRangeBtn" onclick="setSummaryFilterMode('range')" class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition">ช่วงวันที่ (เริ่มต้นถึงปลายทาง)</button>
-            <button type="button" id="sumModeMonthBtn" onclick="setSummaryFilterMode('month')" class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition">รายเดือน</button>
+            <button type="button" id="sumModeWeekBtn" onclick="setSummaryFilterMode('week')" class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition">รายสัปดาห์</button>
+            <button type="button" id="sumModeMonthBtn" onclick="setSummaryFilterMode('month')" class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition">รายเดือน (รอบ 6–5)</button>
+            <button type="button" id="sumModeYearBtn" onclick="setSummaryFilterMode('year')" class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition">รายปี</button>
+            <button type="button" id="sumModeAllBtn" onclick="setSummaryFilterMode('all')" class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition">ทั้งหมด (รวมต้นทุนร้าน)</button>
+            <button type="button" id="sumModeRangeBtn" onclick="setSummaryFilterMode('range')" class="px-3.5 py-2 rounded-xl text-sm font-semibold border transition">เลือกช่วงเวลา</button>
           </div>
         </div>
 
         <div id="sumDailyPanel" class="hidden flex flex-wrap items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700">
-          <span class="text-sm font-semibold text-sky-300">เลือกวันที่ (DD/MM/YYYY):</span>
+          <span id="sumDailyLabel" class="text-sm font-semibold text-sky-300">เลือกวันที่ (DD/MM/YYYY):</span>
           <div class="relative flex items-center">
             <input type="text" id="sumDailyDateInput" readonly class="input-dark pr-10 w-40 text-center font-semibold" />
             <button type="button" onclick="openCalendarModal('sumDailyDateInput', 'date')" class="absolute right-1.5 px-2 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">📅</button>
           </div>
           <button type="button" onclick="renderSummaryPage()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">ดูสรุป</button>
+          <span id="sumDailyNote" class="text-sm font-semibold text-sky-200"></span>
         </div>
 
         <div id="sumRangePanel" class="hidden flex flex-wrap items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700">
@@ -436,31 +449,40 @@
           <button type="button" onclick="renderSummaryPage()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">ดูสรุป</button>
         </div>
 
+        <div id="sumYearPanel" class="hidden flex flex-wrap items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700">
+          <span class="text-sm font-semibold text-sky-300">เลือกปีบัญชี:</span>
+          <select id="sumYearInput" onchange="renderSummaryPage()" class="input-dark w-48 font-semibold"></select>
+          <span id="sumYearNote" class="text-sm font-semibold text-sky-200"></span>
+        </div>
+
         <div id="sumMonthPanel" class="hidden flex flex-wrap items-center gap-3 bg-slate-900 p-3.5 rounded-xl border border-slate-700">
-          <span class="text-sm font-semibold text-violet-300">เลือกเดือน (MM/YYYY):</span>
+          <span class="text-sm font-semibold text-violet-300">เลือกเดือนที่เริ่มรอบ (MM/YYYY):</span>
           <div class="relative flex items-center">
             <input type="text" id="sumMonthInput" readonly class="input-dark pr-10 w-36 text-center font-semibold" />
             <button type="button" onclick="openCalendarModal('sumMonthInput', 'month')" class="absolute right-1.5 px-2 py-1 rounded-md bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">📅</button>
           </div>
           <button type="button" onclick="renderSummaryPage()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm">ดูสรุป</button>
+          <div id="sumMonthNote" class="w-full"></div>
         </div>
       </div>
+
+      <div id="sumPeriodNote" class="px-1 text-sm text-sky-200"></div>
 
       <!-- Profit or Loss Summary Banner -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="panel-card income-box p-5">
-          <div class="text-sm font-semibold text-emerald-200">รายรับรวมทั้งหมด</div>
+          <div id="sumIncomeLabel" class="text-sm font-semibold text-emerald-200">รายรับรวม</div>
           <div id="sumTotalIncome" class="text-3xl font-bold text-emerald-300 mt-1">0.00 ฿</div>
           <div id="sumIncomeCount" class="text-xs text-emerald-200/75 mt-1">0 รายการ</div>
         </div>
         <div class="panel-card expense-box p-5">
-          <div class="text-sm font-semibold text-rose-200">รายจ่ายรวมทั้งหมด</div>
+          <div id="sumExpenseLabel" class="text-sm font-semibold text-rose-200">รายจ่ายรวม</div>
           <div id="sumTotalExpense" class="text-3xl font-bold text-rose-300 mt-1">0.00 ฿</div>
           <div id="sumExpenseCount" class="text-xs text-rose-200/75 mt-1">0 รายการ</div>
         </div>
         <div id="netProfitLossCard" class="panel-card p-5 border-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-semibold text-slate-200">สรุปขาดทุน หรือ กำไร</span>
+            <span id="sumProfitLabel" class="text-sm font-semibold text-slate-200">สรุปขาดทุน หรือ กำไร</span>
             <span id="profitLossBadge" class="px-3 py-0.5 rounded-full text-xs font-bold">เท่าทุน</span>
           </div>
           <div id="sumNetProfitLoss" class="text-3xl font-bold mt-1">0.00 ฿</div>
@@ -468,21 +490,28 @@
         </div>
       </div>
 
-      <!-- Cycle profit (day 5 to day 4 of next month) -->
+      <div id="capexBox" class="hidden"></div>
+
+      <!-- Reserve (เงินสำรอง) box -->
+      <div id="reserveSummaryBox"></div>
+
+      <!-- Cycle profit (accounting cycle: day 6 to day 5 of next month) -->
       <div class="panel-card p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-lg font-bold text-slate-100">🗓️ กำไรแต่ละรอบ (วันที่ 5 – วันที่ 4 ของเดือนถัดไป)</h3>
-          <span class="text-xs text-slate-300">หักเงินหมุน 30,000 ฿ ทุกรอบ · ค่าเช่า 20,000 ฿ อยู่ในรายจ่าย</span>
+          <h3 class="text-lg font-bold text-slate-100">🗓️ กำไรแต่ละรอบบัญชี</h3>
+          <span id="cycleFloatNote" class="text-xs text-slate-300"></span>
         </div>
+        <div class="mb-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm font-bold text-amber-300">📌 รอบบัญชี = วันที่ 6 ถึงวันที่ 5 ของเดือนถัดไป <span class="font-normal text-amber-200">(ไม่ใช่ 1 – สิ้นเดือน) ตัดยอดทุกวันที่ 5 หลังจ่ายค่าเช่า</span></div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead class="text-slate-300 text-xs">
               <tr class="border-b border-slate-700">
-                <th class="text-left py-2 pr-2">รอบ</th>
+                <th class="text-left py-2 pr-2">รอบบัญชี</th>
                 <th class="text-right py-2 px-2">รายรับ</th>
                 <th class="text-right py-2 px-2">รายจ่าย</th>
-                <th class="text-right py-2 px-2">เงินหมุนเหลือ</th>
-                <th class="text-right py-2 pl-2">กำไรโอนเข้าบัญชี</th>
+                <th class="text-right py-2 px-2">รายรับ − รายจ่าย</th>
+                <th class="text-right py-2 px-2">เงินสำรอง</th>
+                <th class="text-right py-2 pl-2">โอนเข้าบัญชี (กำไร)</th>
               </tr>
             </thead>
             <tbody id="cycleTableBody"></tbody>
@@ -493,9 +522,12 @@
       <!-- Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="panel-card p-5 lg:col-span-2">
-          <h3 class="text-lg font-bold text-slate-100 mb-3">📈 กราฟเปรียบเทียบรายรับ vs รายจ่าย</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-bold text-slate-100">📈 กราฟเปรียบเทียบรายรับ vs รายจ่าย</h3>
+            <button type="button" onclick="openChartFull('bar')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 border border-slate-600 text-slate-200">⛶ ขยาย</button>
+          </div>
           <div class="h-72 relative">
-            <canvas id="barComparisonChart"></canvas>
+            <canvas id="barComparisonChart" onclick="openChartFull('bar')"></canvas>
           </div>
         </div>
 
@@ -503,6 +535,10 @@
         <div class="panel-card income-box p-5 flex flex-col">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="text-lg font-bold text-emerald-300">💚 รายละเอียดรายรับ</h3>
+            <div class="flex gap-2">
+              <button type="button" class="chartSortBtn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 border border-slate-600 text-slate-200" onclick="toggleChartSort()"></button>
+              <button type="button" onclick="openChartFull('inc')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 border border-slate-600 text-slate-200">⛶ ขยาย</button>
+            </div>
             <div class="inline-flex rounded-xl bg-slate-950/80 p-1 border border-emerald-500/35">
               <button type="button" id="incChartModeItemBtn" onclick="setIncomeChartMode('item')" class="px-3 py-1 rounded-lg text-xs font-bold transition">
                 แยกเทียบแต่ละรายการ
@@ -513,7 +549,7 @@
             </div>
           </div>
           <div class="h-72 relative">
-            <canvas id="incomeDetailChart"></canvas>
+            <canvas id="incomeDetailChart" onclick="openChartFull('inc')"></canvas>
           </div>
         </div>
 
@@ -521,6 +557,10 @@
         <div class="panel-card expense-box p-5 flex flex-col">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="text-lg font-bold text-rose-300">❤️ รายละเอียดรายจ่าย</h3>
+            <div class="flex gap-2">
+              <button type="button" class="chartSortBtn px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 border border-slate-600 text-slate-200" onclick="toggleChartSort()"></button>
+              <button type="button" onclick="openChartFull('exp')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 border border-slate-600 text-slate-200">⛶ ขยาย</button>
+            </div>
             <div class="inline-flex rounded-xl bg-slate-950/80 p-1 border border-rose-500/35">
               <button type="button" id="expChartModeItemBtn" onclick="setExpenseChartMode('item')" class="px-3 py-1 rounded-lg text-xs font-bold transition">
                 แยกเทียบแต่ละรายการ
@@ -531,7 +571,7 @@
             </div>
           </div>
           <div class="h-72 relative">
-            <canvas id="expenseDetailChart"></canvas>
+            <canvas id="expenseDetailChart" onclick="openChartFull('exp')"></canvas>
           </div>
         </div>
       </div>
@@ -712,6 +752,17 @@ function doPost(e) {
 
   <script>
     const STORAGE_KEY = 'aunyong_noodle_accounting_v1';
+    const CAPEX_CATEGORY = 'ต้นทุนเปิดร้าน';           // เงินลงทุนช่วงเปิดร้าน (ไม่นับในกำไรรายรอบ)
+    const REPAY_CATEGORY = 'จ่ายคืนเงินลงทุน';         // จ่ายคืนอา/พ่อ/อันยอง (ไม่นับเป็นรายจ่ายร้าน)
+    const CAPEX_ITEMS = ['ซื้อของเข้าร้าน+รีโนเวท', 'ค่ามัดจำ', 'ค่าเช่าเดือนแรก', 'พี่โจ้ (เงินลงทุนเปิดร้าน)', 'พี่โจ้ (คืนเงินยืม)', 'ยืมอา', 'ยืมพ่อ'];
+    const REPAY_ITEMS = ['คืนอา', 'คืนพ่อ', 'คืนอันยอง', 'คืนพี่โจ้'];
+    const CREDITORS = [
+      { name: 'อา', borrowTitle: 'ยืมอา', repayTitle: 'คืนอา' },
+      { name: 'พ่อ', borrowTitle: 'ยืมพ่อ', repayTitle: 'คืนพ่อ' }
+    ];
+    function isOperatingExpense(t) {
+      return t.type === 'expense' && t.category !== CAPEX_CATEGORY && t.category !== REPAY_CATEGORY;
+    }
     const DEFAULT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwH08yu2h1IgbOjk50ekY7DT27hmtmr5gKQLaSut-2AT2TkGquZes8av2RysNbEaIZM/exec';
     const APPS_SCRIPT_URL = DEFAULT_WEB_APP_URL;
 
@@ -766,7 +817,22 @@ function doPost(e) {
       return `${parts[1].padStart(2, '0')}/${parts[0]}`;
     }
 
+    function ensureInvestmentCategories(st) {
+      if (!st) return st;
+      st.expenseCategories = Array.isArray(st.expenseCategories) ? st.expenseCategories : [];
+      st.expenseItems = Array.isArray(st.expenseItems) ? st.expenseItems : [];
+      st.expenseItemCategoryMap = st.expenseItemCategoryMap || {};
+      [CAPEX_CATEGORY, REPAY_CATEGORY].forEach(c => { if (!st.expenseCategories.includes(c)) st.expenseCategories.push(c); });
+      CAPEX_ITEMS.forEach(i => { if (!st.expenseItems.includes(i)) st.expenseItems.push(i); st.expenseItemCategoryMap[i] = CAPEX_CATEGORY; });
+      REPAY_ITEMS.forEach(i => { if (!st.expenseItems.includes(i)) st.expenseItems.push(i); st.expenseItemCategoryMap[i] = REPAY_CATEGORY; });
+      return st;
+    }
+
     function buildDefaultState() {
+      return ensureInvestmentCategories(buildDefaultStateRaw());
+    }
+
+    function buildDefaultStateRaw() {
       const today = getTodayDDMMYYYY();
       const month = getCurrentMMYYYY();
       return {
@@ -867,10 +933,10 @@ function doPost(e) {
 
     let appState = buildDefaultState();
     let currentPage = 'ledger';
-    let ledgerDateMode = 'all';
+    let ledgerDateMode = 'month';
     let selectedChannelFilter = 'ALL';
     let selectedCategoryFilter = 'ALL';
-    let summaryFilterMode = 'all';
+    let summaryFilterMode = 'month';
     let incomeChartMode = 'item';
     let expenseChartMode = 'item';
     let activeCalendarTargetId = null;
@@ -955,6 +1021,7 @@ function doPost(e) {
           webAppUrl: incomingUrl || prevDrive.webAppUrl || DEFAULT_WEB_APP_URL
         })
       };
+      ensureInvestmentCategories(appState);
       return true;
     }
 
@@ -989,6 +1056,7 @@ function doPost(e) {
           payrollRecords: Array.isArray(parsed.payrollRecords) ? parsed.payrollRecords : [],
           driveSettings: mergedDrive
         };
+        ensureInvestmentCategories(appState);
       } catch (err) {
         console.error('Failed to parse localStorage:', err);
         showErrorBanner('ข้อมูลเดิมในเบราว์เซอร์ไม่สมบูรณ์ ระบบกู้คืนค่าเริ่มต้นให้เรียบร้อยแล้ว');
@@ -1586,16 +1654,33 @@ function doPost(e) {
 
     function setLedgerDateMode(mode) {
       ledgerDateMode = mode;
-      ['all', 'single', 'range'].forEach(m => {
-        const btn = document.getElementById(`mode${m.charAt(0).toUpperCase() + m.slice(1)}Btn`);
+      const ids = { daily: 'modeDailyBtn', week: 'modeWeekBtn', month: 'modeMonthBtn', all: 'modeAllBtn', range: 'modeRangeBtn' };
+      Object.keys(ids).forEach(m => {
+        const btn = document.getElementById(ids[m]);
         if (btn) {
           btn.className = 'px-3.5 py-2 rounded-xl font-semibold text-sm border transition ' +
             (m === mode ? 'bg-amber-500 border-amber-300 text-slate-950 font-bold' : 'bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700');
         }
       });
-      document.getElementById('ledgerSingleDatePanel').classList.toggle('hidden', mode !== 'single');
+      document.getElementById('ledgerSingleDatePanel').classList.toggle('hidden', mode !== 'daily' && mode !== 'week');
+      document.getElementById('ledgerMonthPanel').classList.toggle('hidden', mode !== 'month');
       document.getElementById('ledgerRangeDatePanel').classList.toggle('hidden', mode !== 'range');
       renderLedger();
+    }
+
+    function filterTransactionsForLedger() {
+      const pred = buildPeriodPredicate(ledgerDateMode, {
+        single: document.getElementById('ledgerSingleDateInput')?.value || getTodayDDMMYYYY(),
+        start: document.getElementById('ledgerRangeStartInput')?.value || getTodayDDMMYYYY(),
+        end: document.getElementById('ledgerRangeEndInput')?.value || getTodayDDMMYYYY(),
+        month: document.getElementById('ledgerMonthInput')?.value || currentCycleMMYYYY()
+      });
+      return appState.transactions.filter(tx => {
+        if (tx.type !== 'income' && tx.type !== 'expense') return false;
+        if (selectedChannelFilter !== 'ALL' && tx.channel !== selectedChannelFilter) return false;
+        if (selectedCategoryFilter !== 'ALL' && tx.category !== selectedCategoryFilter) return false;
+        return pred(tx);
+      });
     }
 
     function renderFilterPills() {
@@ -1635,25 +1720,26 @@ function doPost(e) {
       renderLedger();
     }
 
-    function filterTransactionsForLedger() {
-      const singleVal = document.getElementById('ledgerSingleDateInput')?.value || getTodayDDMMYYYY();
-      const startISO = ddmmyyyyToISO(document.getElementById('ledgerRangeStartInput')?.value || getTodayDDMMYYYY());
-      const endISO = ddmmyyyyToISO(document.getElementById('ledgerRangeEndInput')?.value || getTodayDDMMYYYY());
+    function monthNoteHTML(key) {
+      return `<div class="rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm font-bold text-amber-300">📌 รอบบัญชี: ${cycleLabel(key)} <span class="font-normal text-amber-200">— นับวันที่ 6 ถึงวันที่ 5 ของเดือนถัดไป ไม่ใช่ 1 – สิ้นเดือน</span></div>`;
+    }
 
-      return appState.transactions.filter(tx => {
-        if (selectedChannelFilter !== 'ALL' && tx.channel !== selectedChannelFilter) return false;
-        if (selectedCategoryFilter !== 'ALL' && tx.category !== selectedCategoryFilter) return false;
-
-        if (ledgerDateMode === 'single') {
-          return tx.date === singleVal;
-        }
-        if (ledgerDateMode === 'range') {
-          const txISO = ddmmyyyyToISO(tx.date);
-          if (startISO && txISO < startISO) return false;
-          if (endISO && txISO > endISO) return false;
-        }
-        return true;
-      });
+    function updateLedgerNotes() {
+      const single = document.getElementById('ledgerSingleDateInput')?.value || getTodayDDMMYYYY();
+      const label = document.getElementById('ledgerSingleDateLabel');
+      const note = document.getElementById('ledgerSingleRangeNote');
+      if (label) label.textContent = ledgerDateMode === 'week' ? 'เลือกวันใดก็ได้ในสัปดาห์:' : 'เลือกวันที่:';
+      if (note) {
+        if (ledgerDateMode === 'week') {
+          const r = weekRangeISO(ddmmyyyyToISO(single));
+          note.textContent = `สัปดาห์ จันทร์ ${fmtThaiISO(r[0])} – อาทิตย์ ${fmtThaiISO(r[1])}`;
+        } else note.textContent = '';
+      }
+      const mNote = document.getElementById('ledgerMonthNote');
+      if (mNote) {
+        const key = mmyyyyToISO(document.getElementById('ledgerMonthInput')?.value || currentCycleMMYYYY());
+        mNote.innerHTML = key ? monthNoteHTML(key) : '';
+      }
     }
 
     function groupTransactionsByDate(list) {
@@ -1683,6 +1769,8 @@ function doPost(e) {
 
       renderLedgerColumn('incomeListContainer', incomes, true);
       renderLedgerColumn('expenseListContainer', expenses, false);
+      updateLedgerNotes();
+      renderReserveBoxes();
     }
 
     function handleTxDragStart(e, txId) {
@@ -2097,7 +2185,7 @@ function doPost(e) {
     /* SUMMARY & CHARTS */
     function setSummaryFilterMode(mode) {
       summaryFilterMode = mode;
-      const map = { all: 'sumModeAllBtn', daily: 'sumModeDailyBtn', range: 'sumModeRangeBtn', month: 'sumModeMonthBtn' };
+      const map = { daily: 'sumModeDailyBtn', week: 'sumModeWeekBtn', month: 'sumModeMonthBtn', year: 'sumModeYearBtn', all: 'sumModeAllBtn', range: 'sumModeRangeBtn' };
       Object.keys(map).forEach(k => {
         const btn = document.getElementById(map[k]);
         if (btn) {
@@ -2105,10 +2193,49 @@ function doPost(e) {
             (k === mode ? 'bg-sky-600 border-sky-300 text-white font-bold' : 'bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700');
         }
       });
-      document.getElementById('sumDailyPanel').classList.toggle('hidden', mode !== 'daily');
+      document.getElementById('sumDailyPanel').classList.toggle('hidden', mode !== 'daily' && mode !== 'week');
       document.getElementById('sumRangePanel').classList.toggle('hidden', mode !== 'range');
       document.getElementById('sumMonthPanel').classList.toggle('hidden', mode !== 'month');
+      document.getElementById('sumYearPanel').classList.toggle('hidden', mode !== 'year');
       renderSummaryPage();
+    }
+
+    function updateSummaryNotes() {
+      const single = document.getElementById('sumDailyDateInput')?.value || getTodayDDMMYYYY();
+      const label = document.getElementById('sumDailyLabel');
+      const note = document.getElementById('sumDailyNote');
+      if (label) label.textContent = summaryFilterMode === 'week' ? 'เลือกวันใดก็ได้ในสัปดาห์:' : 'เลือกวันที่ (DD/MM/YYYY):';
+      if (note) {
+        if (summaryFilterMode === 'week') {
+          const r = weekRangeISO(ddmmyyyyToISO(single));
+          note.textContent = `สัปดาห์ จันทร์ ${fmtThaiISO(r[0])} – อาทิตย์ ${fmtThaiISO(r[1])}`;
+        } else note.textContent = '';
+      }
+      const mNote = document.getElementById('sumMonthNote');
+      if (mNote) {
+        const key = mmyyyyToISO(document.getElementById('sumMonthInput')?.value || currentCycleMMYYYY());
+        mNote.innerHTML = key ? monthNoteHTML(key) : '';
+      }
+      const yNote = document.getElementById('sumYearNote');
+      const yVal = document.getElementById('sumYearInput')?.value || currentCycleYear();
+      if (yNote) { const yr = yearRangeISO(yVal); yNote.textContent = `${fmtThaiISO(yr[0])} – ${fmtThaiISO(yr[1])}`; }
+      const pn = document.getElementById('sumPeriodNote');
+      if (pn) {
+        let txt = '';
+        if (summaryFilterMode === 'daily') txt = fmtThaiISO(ddmmyyyyToISO(single));
+        else if (summaryFilterMode === 'week') { const r = weekRangeISO(ddmmyyyyToISO(single)); txt = `สัปดาห์ จันทร์ ${fmtThaiISO(r[0])} – อาทิตย์ ${fmtThaiISO(r[1])}`; }
+        else if (summaryFilterMode === 'month') { const key = mmyyyyToISO(document.getElementById('sumMonthInput')?.value || currentCycleMMYYYY()); txt = key ? `รอบบัญชี ${cycleLabel(key)}` : ''; }
+        else if (summaryFilterMode === 'year') { const yr = yearRangeISO(yVal); txt = `ปีบัญชี ${fmtThaiISO(yr[0])} – ${fmtThaiISO(yr[1])}`; }
+        else if (summaryFilterMode === 'all') {
+          const isos = (appState.transactions || []).filter(t => t.type !== 'reserve').map(t => ddmmyyyyToISO(t.date)).filter(Boolean).sort();
+          txt = `ตั้งแต่เปิดร้าน ${isos.length ? fmtThaiISO(isos[0]) : '-'} – ${fmtThaiISO(todayISO())} (รวมต้นทุนร้าน)`;
+        } else {
+          const s = ddmmyyyyToISO(document.getElementById('sumRangeStartInput')?.value || getTodayDDMMYYYY());
+          const e = ddmmyyyyToISO(document.getElementById('sumRangeEndInput')?.value || getTodayDDMMYYYY());
+          txt = `${fmtThaiISO(s)} – ${fmtThaiISO(e)}`;
+        }
+        pn.innerHTML = `📅 กำลังดู: <span class="font-bold text-white">${escapeHTML(txt)}</span>`;
+      }
     }
 
     function setIncomeChartMode(mode) {
@@ -2156,98 +2283,367 @@ function doPost(e) {
       return { labels, values };
     }
 
-    function filterTransactionsForSummary() {
-      const dailyVal = document.getElementById('sumDailyDateInput')?.value || getTodayDDMMYYYY();
-      const startISO = ddmmyyyyToISO(document.getElementById('sumRangeStartInput')?.value || getTodayDDMMYYYY());
-      const endISO = ddmmyyyyToISO(document.getElementById('sumRangeEndInput')?.value || getTodayDDMMYYYY());
-      const monthVal = document.getElementById('sumMonthInput')?.value || getCurrentMMYYYY();
+    // =====================================================================
+    // รอบบัญชี (วันที่ 6 – วันที่ 5 ของเดือนถัดไป) และเงินสำรอง
+    // =====================================================================
+    const RESERVE_TARGET = 30000;            // เงินสำรองที่ต้องมีในร้าน
+    const RESERVE_START_CYCLE = '2026-12';   // รอบแรกที่เริ่มคิดเงินสำรอง (เริ่ม 6 ธ.ค. 2026)
+    const SALARY_CATEGORY = 'เงินเดือน/เบิกล่วงหน้า'; // เงินเดือนไม่หักจากเงินสำรอง
+    const TH_MONTHS_SHORT = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 
-      return appState.transactions.filter(tx => {
-        if (summaryFilterMode === 'daily') {
-          return tx.date === dailyVal;
-        }
-        if (summaryFilterMode === 'range') {
-          const txISO = ddmmyyyyToISO(tx.date);
-          if (startISO && txISO < startISO) return false;
-          if (endISO && txISO > endISO) return false;
-          return true;
-        }
-        if (summaryFilterMode === 'month') {
-          const parts = (tx.date || '').split('/');
-          if (parts.length !== 3) return false;
-          return `${parts[1]}/${parts[2]}` === monthVal;
-        }
-        return true;
-      });
-    }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+    function fmtNum(n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+    function isoFromLocalDate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+    function localDateFromISO(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 12, 0, 0); }
+    function todayISO() { return ddmmyyyyToISO(getTodayDDMMYYYY()); }
+    function fmtThaiISO(iso) { const [y, m, d] = iso.split('-').map(Number); return `${d} ${TH_MONTHS_SHORT[m]} ${y + 543}`; }
 
-    const WORKING_CAPITAL = 30000;
-
-    // Cycle = day 5 of a month up to day 4 of the next month. Returns "YYYY-MM" of the cycle start.
+    // คืนค่า "ปี-เดือน" ของเดือนที่รอบเริ่ม (วันที่ 6) เช่น 05/12/2026 -> 2026-11, 06/12/2026 -> 2026-12
     function getCycleKey(ddmmyyyy) {
       const parts = (ddmmyyyy || '').split('/');
       if (parts.length !== 3) return null;
       let day = parseInt(parts[0], 10), month = parseInt(parts[1], 10), year = parseInt(parts[2], 10);
       if (!day || !month || !year) return null;
-      if (day < 5) { month -= 1; if (month === 0) { month = 12; year -= 1; } }
-      return `${year}-${String(month).padStart(2, '0')}`;
+      if (day < 6) { month -= 1; if (month === 0) { month = 12; year -= 1; } }
+      return `${year}-${pad2(month)}`;
+    }
+    function nextCycleKey(key) {
+      let [y, m] = key.split('-').map(Number);
+      m += 1; if (m === 13) { m = 1; y += 1; }
+      return `${y}-${pad2(m)}`;
+    }
+    function cycleRangeISO(key) {
+      const [y, m] = key.split('-').map(Number);
+      return [`${y}-${pad2(m)}-06`, `${nextCycleKey(key)}-05`];
+    }
+    function cycleLabel(key) {
+      const r = cycleRangeISO(key);
+      return `${fmtThaiISO(r[0])} – ${fmtThaiISO(r[1])}`;
+    }
+    function currentCycleMMYYYY() { return isoToMMYYYY(getCycleKey(getTodayDDMMYYYY())); }
+    // สัปดาห์ จันทร์ – อาทิตย์
+    function weekRangeISO(iso) {
+      const d = localDateFromISO(iso);
+      const off = (d.getDay() + 6) % 7;
+      const mon = new Date(d); mon.setDate(d.getDate() - off);
+      const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+      return [isoFromLocalDate(mon), isoFromLocalDate(sun)];
+    }
+
+    // ปีบัญชี = 6 ม.ค. ปี Y ถึง 5 ม.ค. ปี Y+1 (ต่อเนื่องกับรอบ 6–5)
+    function yearRangeISO(y) {
+      y = parseInt(y, 10) || new Date().getFullYear();
+      return [`${y}-01-06`, `${y + 1}-01-05`];
+    }
+    function currentCycleYear() { return parseInt(getCycleKey(getTodayDDMMYYYY()).split('-')[0], 10); }
+    function fillSummaryYearSelect() {
+      const sel = document.getElementById('sumYearInput');
+      if (!sel || sel.options.length) return;
+      const cy = currentCycleYear();
+      let first = cy;
+      (appState.transactions || []).forEach(t => { const k = getCycleKey(t.date); if (k) first = Math.min(first, parseInt(k.split('-')[0], 10)); });
+      for (let y = cy; y >= first; y--) {
+        const o = document.createElement('option');
+        o.value = String(y); o.textContent = `ปีบัญชี ${y + 543} (${y})`;
+        sel.appendChild(o);
+      }
+      sel.value = String(cy);
+    }
+
+    // ตัวกรองช่วงเวลา ใช้ร่วมกันทั้งหน้าบันทึกและหน้าสรุป
+    function buildPeriodPredicate(mode, v) {
+      if (mode === 'daily') {
+        const d = ddmmyyyyToISO(v.single);
+        return tx => ddmmyyyyToISO(tx.date) === d;
+      }
+      if (mode === 'week') {
+        const r = weekRangeISO(ddmmyyyyToISO(v.single));
+        return tx => { const i = ddmmyyyyToISO(tx.date); return i >= r[0] && i <= r[1]; };
+      }
+      if (mode === 'month') {
+        const key = mmyyyyToISO(v.month) || getCycleKey(getTodayDDMMYYYY());
+        const r = cycleRangeISO(key);
+        return tx => { const i = ddmmyyyyToISO(tx.date); return i >= r[0] && i <= r[1]; };
+      }
+      if (mode === 'year') {
+        const r = yearRangeISO(v.year);
+        return tx => { const i = ddmmyyyyToISO(tx.date); return i >= r[0] && i <= r[1]; };
+      }
+      if (mode === 'range') {
+        const st = ddmmyyyyToISO(v.start), en = ddmmyyyyToISO(v.end);
+        return tx => {
+          const i = ddmmyyyyToISO(tx.date);
+          if (st && i < st) return false;
+          if (en && i > en) return false;
+          return true;
+        };
+      }
+      return () => true; // all
+    }
+
+    function filterTransactionsForSummary() {
+      const pred = buildPeriodPredicate(summaryFilterMode, {
+        single: document.getElementById('sumDailyDateInput')?.value || getTodayDDMMYYYY(),
+        start: document.getElementById('sumRangeStartInput')?.value || getTodayDDMMYYYY(),
+        end: document.getElementById('sumRangeEndInput')?.value || getTodayDDMMYYYY(),
+        month: document.getElementById('sumMonthInput')?.value || currentCycleMMYYYY(),
+        year: document.getElementById('sumYearInput')?.value || currentCycleYear()
+      });
+      return appState.transactions
+        .filter(pred)
+        .filter(t => t.type === 'income' || t.type === 'expense')
+        .filter(t => !(t.type === 'expense' && (t.category === REPAY_CATEGORY || (summaryFilterMode !== 'all' && t.category === CAPEX_CATEGORY))));
+    }
+
+    // ---------------------------------------------------------------------
+    // เงินสำรอง (เติมอัตโนมัติ)
+    //  - ต้นรอบ (วันที่ 6) เงินสำรอง = 30,000 / 30,000 เสมอ
+    //  - ระหว่างรอบ: รายรับเข้ามาเติมเงินสำรองให้เต็มก่อน ส่วนที่เหลือเป็นเงินสดหมุนเวียนในร้าน
+    //  - รายจ่ายร้านใช้เงินสดหมุนเวียนก่อน ไม่พอจึงหักเงินสำรอง
+    //  - เงินเดือน/เบิกล่วงหน้า จ่ายจากเงินสดหมุนเวียนเท่านั้น ไม่หักเงินสำรอง
+    //  - คิดรายวัน: ในวันเดียวกันนับรายรับก่อนรายจ่าย
+    //  - ปิดรอบวันที่ 5: ส่วนที่เกิน 30,000 โอนเป็นกำไร ถ้าไม่ครบ 30,000 หักเติมจากกำไรสะสม (กำไรลดลง)
+    //  - ต้นทุนร้านและการจ่ายคืนเงินลงทุน ไม่เกี่ยวกับเงินสำรองและกำไรรายรอบ
+    // ---------------------------------------------------------------------
+    function computeReserve() {
+      const todayI = todayISO();
+      const byCycle = {};
+      (appState.transactions || []).forEach(t => {
+        const isInc = t.type === 'income';
+        if (!isInc && !isOperatingExpense(t)) return;
+        const k = getCycleKey(t.date);
+        if (!k) return;
+        (byCycle[k] = byCycle[k] || []).push(t);
+      });
+      const dataKeys = Object.keys(byCycle).sort();
+      const todayKey = getCycleKey(getTodayDDMMYYYY());
+      const firstKey = dataKeys.length && dataKeys[0] < RESERVE_START_CYCLE ? dataKeys[0] : RESERVE_START_CYCLE;
+      const lastData = dataKeys.length ? dataKeys[dataKeys.length - 1] : todayKey;
+      const endKey = lastData > todayKey ? lastData : todayKey;
+
+      const out = [];
+      for (let k = firstKey; k <= endKey; k = nextCycleKey(k)) {
+        const rows = byCycle[k] || [];
+        let income = 0, nonSalary = 0, salary = 0;
+        const days = {};
+        rows.forEach(t => {
+          const a = Number(t.amount) || 0;
+          const iso = ddmmyyyyToISO(t.date);
+          const d = days[iso] = days[iso] || { i: 0, n: 0, s: 0 };
+          if (t.type === 'income') { income += a; d.i += a; }
+          else if (t.category === SALARY_CATEGORY) { salary += a; d.s += a; }
+          else { nonSalary += a; d.n += a; }
+        });
+        const range = cycleRangeISO(k);
+        const tracked = k >= RESERVE_START_CYCLE;
+        const row = {
+          key: k, startI: range[0], endI: range[1], tracked,
+          closed: todayI > range[1],
+          income: round2(income), expense: round2(nonSalary + salary),
+          net: round2(income - nonSalary - salary)
+        };
+        if (tracked) {
+          let R = RESERVE_TARGET, O = 0;
+          Object.keys(days).sort().forEach(iso => {
+            const d = days[iso];
+            const refill = Math.min(d.i, RESERVE_TARGET - R);
+            R += refill; O += d.i - refill;
+            const fromCash = Math.max(0, Math.min(O, d.n));
+            O -= fromCash;
+            const rem = d.n - fromCash;
+            const fromR = Math.min(R, rem);
+            R -= fromR;
+            O -= (rem - fromR);
+            O -= d.s;
+          });
+          const total = R + O;
+          row.reserveNow = round2(Math.max(0, Math.min(R, RESERVE_TARGET)));
+          row.cash = round2(O);
+          row.transfer = round2(Math.max(0, total - RESERVE_TARGET));
+          row.shortage = round2(Math.max(0, RESERVE_TARGET - total));
+        }
+        out.push(row);
+      }
+      return out;
+    }
+
+    function reserveCurrentRow(rows) {
+      const tracked = rows.filter(r => r.tracked);
+      return tracked.find(r => !r.closed) || tracked[tracked.length - 1] || null;
+    }
+
+    function reserveBoxHTML(variant) {
+      const rows = computeReserve();
+      const cur = reserveCurrentRow(rows);
+      if (!cur) return '';
+      const pct = Math.max(0, Math.min(100, Math.round((cur.reserveNow / RESERVE_TARGET) * 100)));
+      const tones = {
+        emerald: { bar: 'bg-emerald-400', text: 'text-emerald-300' },
+        amber: { bar: 'bg-amber-400', text: 'text-amber-300' },
+        rose: { bar: 'bg-rose-400', text: 'text-rose-300' }
+      };
+      const tone = tones[pct >= 60 ? 'emerald' : pct >= 25 ? 'amber' : 'rose'];
+      const wrap = variant === 'summary'
+        ? 'panel-card p-5 space-y-3'
+        : 'rounded-2xl border border-amber-400/40 bg-slate-900/70 p-4 space-y-3';
+
+      const usedHTML = cur.reserveNow < RESERVE_TARGET
+        ? `<div class="text-sm font-semibold text-amber-300">⚠️ ใช้เงินสำรองไปแล้ว ${fmtNum(round2(RESERVE_TARGET - cur.reserveNow))} บาท — เมื่อมีรายรับเข้ามา ระบบเติมเงินสำรองให้ครบ ${fmtNum(RESERVE_TARGET)} อัตโนมัติ</div>` : '';
+      const shortHTML = cur.shortage > 0
+        ? `<div class="rounded-xl border border-rose-400/60 bg-rose-950/40 px-3 py-2 text-sm font-bold text-rose-200">📉 กำไรลดลง ${fmtNum(cur.shortage)} บาท — ${cur.closed ? 'รอบนี้ปิดแล้ว' : 'ถ้าปิดรอบตอนนี้'} เงินไม่ถึง ${fmtNum(RESERVE_TARGET)} บาท ระบบหักเติมเงินสำรองจากกำไรสะสมให้ครบ</div>` : '';
+      const lostTotal = round2(rows.filter(r => r.tracked && r.closed).reduce((s, r) => s + (r.shortage || 0), 0));
+      const lostHTML = lostTotal > 0
+        ? `<div class="text-xs text-rose-300">กำไรสะสมที่ลดลงจากการเติมเงินสำรอง (รอบที่ปิดแล้ว): ${fmtNum(lostTotal)} บาท</div>` : '';
+
+      return `<div class="${wrap}">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-base font-bold text-amber-300">💰 เงินสำรอง</div>
+          <div class="text-xs text-slate-300">รอบบัญชี ${cycleLabel(cur.key)}</div>
+        </div>
+        <div class="flex items-end justify-between gap-3 flex-wrap">
+          <div class="text-3xl font-bold ${tone.text}">${fmtNum(cur.reserveNow)} <span class="text-slate-400 text-xl font-semibold">/ ${fmtNum(RESERVE_TARGET)} ฿</span></div>
+          <div class="text-sm text-slate-300">เงินสดหมุนเวียนในร้าน <span class="font-bold ${cur.cash < 0 ? 'text-rose-300' : 'text-sky-300'}">${fmtNum(cur.cash)} ฿</span></div>
+        </div>
+        <div class="h-3 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${tone.bar}" style="width:${pct}%"></div></div>
+        ${usedHTML}
+        ${shortHTML}
+        <div class="text-xs text-slate-400">ต้นรอบ (วันที่ 6) เงินสำรองเริ่มที่ ${fmtNum(RESERVE_TARGET)} / ${fmtNum(RESERVE_TARGET)} · รายจ่ายใช้เงินสดในร้านก่อน ไม่พอจึงหักเงินสำรอง · รายรับที่เข้ามาเติมเงินสำรองให้เต็มก่อน · เงินเดือน/เบิกล่วงหน้าไม่หักเงินสำรอง · ถ้าปิดรอบตอนนี้ โอนเป็นกำไรได้ <span class="font-bold text-emerald-300">${fmtNum(cur.transfer)} ฿</span></div>
+        ${lostHTML}
+      </div>`;
+    }
+
+    function renderReserveBoxes() {
+      const a = document.getElementById('reserveLedgerBox');
+      const b = document.getElementById('reserveSummaryBox');
+      if (a) a.innerHTML = reserveBoxHTML('ledger');
+      if (b) b.innerHTML = reserveBoxHTML('summary');
     }
 
     function renderCycleTable() {
       const body = document.getElementById('cycleTableBody');
       if (!body) return;
-      const cycles = {};
-      (appState.transactions || []).forEach(tx => {
-        const key = getCycleKey(tx.date);
-        if (!key) return;
-        if (!cycles[key]) cycles[key] = { income: 0, expense: 0 };
-        const amt = Number(tx.amount) || 0;
-        if (tx.type === 'income') cycles[key].income += amt; else cycles[key].expense += amt;
-      });
-      const keys = Object.keys(cycles).sort();
-      if (!keys.length) {
-        body.innerHTML = '<tr><td colspan="5" class="py-3 text-center text-slate-400">ยังไม่มีรายการ</td></tr>';
+      const note = document.getElementById('cycleFloatNote');
+      if (note) note.textContent = `เงินสำรอง ${fmtNum(RESERVE_TARGET)} ฿ · เริ่มคิดตั้งแต่รอบ ${cycleLabel(RESERVE_START_CYCLE)} · ค่าเช่าอยู่ในรายจ่าย · ไม่รวมต้นทุนร้าน`;
+      const rows = computeReserve().filter(r => r.income || r.expense || r.tracked);
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="6" class="py-3 text-center text-slate-400">ยังไม่มีรายการ</td></tr>';
         return;
       }
-      const thMonths = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-      const todayKey = getCycleKey(getTodayDDMMYYYY());
-      body.innerHTML = keys.map(key => {
-        const [y, m] = key.split('-').map(Number);
-        const nextM = m === 12 ? 1 : m + 1;
-        const nextY = m === 12 ? y + 1 : y;
-        const label = `5 ${thMonths[m]} ${y + 543} – 4 ${thMonths[nextM]} ${nextY + 543}`;
-        const c = cycles[key];
-        const income = Math.round(c.income * 100) / 100;
-        const expense = Math.round(c.expense * 100) / 100;
-        const profit = Math.round((income - expense - WORKING_CAPITAL) * 100) / 100;
-        const open = key === todayKey ? ' <span class="text-xs text-amber-300">(ยังไม่ปิดรอบ)</span>' : '';
-        const cls = profit < 0 ? 'text-rose-300' : 'text-emerald-300';
+      body.innerHTML = rows.slice().reverse().map(r => {
+        const open = !r.closed ? ' <span class="text-xs text-amber-300">(รอบปัจจุบัน)</span>' : '';
+        const netCls = r.net < 0 ? 'text-rose-300' : 'text-emerald-300';
+        let reserveCell = '<span class="text-slate-500">—</span>';
+        let transferCell = '<span class="text-slate-500">—</span>';
+        if (r.tracked) {
+          if (r.closed) {
+            reserveCell = `${fmtNum(RESERVE_TARGET)}`;
+            transferCell = r.shortage > 0
+              ? `<span class="font-bold text-rose-300">−${fmtNum(r.shortage)}<br><span class="text-xs font-normal">เติมเงินสำรอง กำไรลดลง</span></span>`
+              : `<span class="font-bold ${r.transfer > 0 ? 'text-emerald-300' : 'text-slate-300'}">${fmtNum(r.transfer)}</span>`;
+          } else {
+            reserveCell = `${fmtNum(r.reserveNow)} <span class="text-xs text-slate-400">(ตอนนี้)</span>`;
+            transferCell = r.shortage > 0
+              ? `<span class="text-rose-300">−${fmtNum(r.shortage)} <span class="text-xs text-slate-400">(ถ้าปิดตอนนี้)</span></span>`
+              : `<span class="text-slate-300">${fmtNum(r.transfer)} <span class="text-xs text-slate-400">(ถ้าปิดตอนนี้)</span></span>`;
+          }
+        }
         return `<tr class="border-b border-slate-800">
-          <td class="py-2 pr-2">${label}${open}</td>
-          <td class="text-right py-2 px-2 text-emerald-300">${formatMoney(income)}</td>
-          <td class="text-right py-2 px-2 text-rose-300">${formatMoney(expense)}</td>
-          <td class="text-right py-2 px-2">${formatMoney(WORKING_CAPITAL)}</td>
-          <td class="text-right py-2 pl-2 font-bold ${cls}">${formatMoney(profit)}</td>
+          <td class="py-2 pr-2">${cycleLabel(r.key)}${open}</td>
+          <td class="text-right py-2 px-2 text-emerald-300">${formatMoney(r.income)}</td>
+          <td class="text-right py-2 px-2 text-rose-300">${formatMoney(r.expense)}</td>
+          <td class="text-right py-2 px-2 ${netCls}">${formatMoney(r.net)}</td>
+          <td class="text-right py-2 px-2">${reserveCell}</td>
+          <td class="text-right py-2 pl-2">${transferCell}</td>
         </tr>`;
-      }).reverse().join('');
+      }).join('');
+    }
+
+    // ---------------------------------------------------------------------
+    // ต้นทุนร้าน (เงินลงทุน) และเจ้าหนี้
+    // ---------------------------------------------------------------------
+    function capexSummary() {
+      const tx = (appState.transactions || []).filter(t => t.type === 'expense' && t.category === CAPEX_CATEGORY);
+      const items = [];
+      const idx = {};
+      tx.forEach(t => {
+        const k = (t.title || '').trim() || 'ไม่ระบุ';
+        if (idx[k] === undefined) { idx[k] = items.length; items.push({ title: k, amount: 0 }); }
+        items[idx[k]].amount = round2(items[idx[k]].amount + (Number(t.amount) || 0));
+      });
+      const total = round2(items.reduce((s, i) => s + i.amount, 0));
+      const repayTx = (appState.transactions || []).filter(t => t.type === 'expense' && t.category === REPAY_CATEGORY);
+      const creditors = CREDITORS.map(c => {
+        const borrowed = round2(tx.filter(t => (t.title || '').trim() === c.borrowTitle).reduce((s, t) => s + (Number(t.amount) || 0), 0));
+        const repaid = round2(repayTx.filter(t => (t.title || '').trim() === c.repayTitle).reduce((s, t) => s + (Number(t.amount) || 0), 0));
+        return { name: c.name, borrowed, repaid, outstanding: round2(Math.max(0, borrowed - repaid)) };
+      });
+      return { items, total, creditors };
+    }
+
+    function capexBoxHTML(cumProfit, netPL) {
+      const cap = capexSummary();
+      if (!cap.total) return '';
+      const pct = Math.max(0, Math.min(100, Math.round((cumProfit / cap.total) * 100)));
+      const done = netPL >= 0;
+      const itemRows = cap.items.map(i => `<div class="flex items-center justify-between text-sm"><span class="text-slate-200">${escapeHTML(i.title)}</span><span class="font-semibold text-rose-300">${formatMoney(i.amount)}</span></div>`).join('');
+      const credRows = cap.creditors.filter(c => c.borrowed > 0).map(c => `<tr class="border-b border-slate-800">
+          <td class="py-1.5 pr-2 text-slate-200">${escapeHTML(c.name)}</td>
+          <td class="py-1.5 px-2 text-right">${formatMoney(c.borrowed)}</td>
+          <td class="py-1.5 px-2 text-right text-emerald-300">${formatMoney(c.repaid)}</td>
+          <td class="py-1.5 pl-2 text-right font-bold ${c.outstanding > 0 ? 'text-amber-300' : 'text-emerald-300'}">${c.outstanding > 0 ? formatMoney(c.outstanding) : 'คืนครบแล้ว'}</td>
+        </tr>`).join('');
+      return `<div class="panel-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-base font-bold text-sky-300">🏁 คืนทุนร้าน (ตั้งแต่เปิดร้าน)</div>
+          <div class="text-sm font-bold ${done ? 'text-emerald-300' : 'text-rose-300'}">${done ? '✅ คืนทุนแล้ว ร้านได้กำไรจริงแล้ว' : 'เหลืออีก ' + fmtNum(Math.abs(netPL)) + ' บาทถึงจะคืนทุน'}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div class="rounded-xl bg-slate-900 border border-slate-700 p-3"><div class="text-xs text-slate-400">กำไรสะสม (ก่อนหักต้นทุนร้าน)</div><div class="text-lg font-bold text-emerald-300">${formatMoney(cumProfit)}</div></div>
+          <div class="rounded-xl bg-slate-900 border border-slate-700 p-3"><div class="text-xs text-slate-400">ต้นทุนร้านรวม</div><div class="text-lg font-bold text-rose-300">${formatMoney(cap.total)}</div></div>
+          <div class="rounded-xl bg-slate-900 border ${done ? 'border-emerald-400' : 'border-rose-400'} p-3"><div class="text-xs text-slate-400">กำไรสะสมหักต้นทุนร้านแล้ว</div><div class="text-lg font-bold ${done ? 'text-emerald-300' : 'text-rose-300'}">${(netPL > 0 ? '+' : '') + formatMoney(netPL)}</div></div>
+        </div>
+        <div class="h-3 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${done ? 'bg-emerald-400' : 'bg-sky-400'}" style="width:${pct}%"></div></div>
+        <div class="text-xs text-slate-300">คืนทุนแล้ว ${pct}% ของต้นทุนร้าน</div>
+        <details class="text-sm"><summary class="cursor-pointer text-sky-200 font-semibold">ดูรายการต้นทุนร้าน (${cap.items.length} รายการ)</summary>
+          <div class="mt-2 space-y-1.5">${itemRows}
+            <div class="flex items-center justify-between text-sm border-t border-slate-600 pt-1.5 font-bold"><span>รวม</span><span class="text-rose-300">${formatMoney(cap.total)}</span></div>
+          </div>
+        </details>
+        ${credRows ? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-xs text-slate-300"><tr class="border-b border-slate-700"><th class="text-left py-1.5 pr-2">เจ้าหนี้เงินลงทุน</th><th class="text-right py-1.5 px-2">ยืมมา</th><th class="text-right py-1.5 px-2">จ่ายคืนแล้ว</th><th class="text-right py-1.5 pl-2">ค้างคืน</th></tr></thead><tbody>${credRows}</tbody></table></div>` : ''}
+        <div class="text-xs text-slate-400">คิดแบบเผื่อสูงสุด รวมเงินยืมที่ไม่ได้ลงบัญชีไว้ตอนแรก · พี่โจ้ คืนครบแล้ว · เมื่อจ่ายคืนอา/พ่อ ให้บันทึกในหน้ารายจ่าย หมวด "จ่ายคืนเงินลงทุน" รายการ คืนอา / คืนพ่อ (ไม่นับเป็นรายจ่ายของร้าน และไม่เปลี่ยนยอดคืนทุน)</div>
+      </div>`;
     }
 
     function renderSummaryPage() {
+      fillSummaryYearSelect();
       updateBreakdownToggleButtons();
+      updateSortButtons();
+      updateSummaryNotes();
+      renderReserveBoxes();
       renderCycleTable();
+      const isAll = summaryFilterMode === 'all';
       const list = filterTransactionsForSummary();
       const incomes = list.filter(t => t.type === 'income');
       const expenses = list.filter(t => t.type === 'expense');
 
-      const totalIncome = Math.round(incomes.reduce((s, t) => s + (Number(t.amount) || 0), 0) * 100) / 100;
-      const totalExpense = Math.round(expenses.reduce((s, t) => s + (Number(t.amount) || 0), 0) * 100) / 100;
-      const netPL = Math.round((totalIncome - totalExpense) * 100) / 100;
+      const totalIncome = round2(incomes.reduce((s, t) => s + (Number(t.amount) || 0), 0));
+      const totalExpense = round2(expenses.reduce((s, t) => s + (Number(t.amount) || 0), 0));
+      const capexTotal = isAll ? round2(expenses.filter(t => t.category === CAPEX_CATEGORY).reduce((s, t) => s + (Number(t.amount) || 0), 0)) : 0;
+      const netPL = round2(totalIncome - totalExpense);
+      const cumProfit = round2(totalIncome - (totalExpense - capexTotal));
       const marginPct = totalIncome > 0 ? Math.round((netPL / totalIncome) * 10000) / 100 : 0;
 
       document.getElementById('sumTotalIncome').textContent = formatMoney(totalIncome);
       document.getElementById('sumIncomeCount').textContent = `${incomes.length} รายการ`;
       document.getElementById('sumTotalExpense').textContent = formatMoney(totalExpense);
-      document.getElementById('sumExpenseCount').textContent = `${expenses.length} รายการ`;
+      document.getElementById('sumExpenseCount').textContent = isAll && capexTotal
+        ? `${expenses.length} รายการ · รวมต้นทุนร้าน ${fmtNum(capexTotal)} ฿`
+        : `${expenses.length} รายการ · ไม่รวมต้นทุนร้าน`;
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setTxt('sumIncomeLabel', isAll ? 'รายรับรวม ตั้งแต่เปิดร้าน' : 'รายรับรวม');
+      setTxt('sumExpenseLabel', isAll ? 'รายจ่ายรวม + ต้นทุนร้าน' : 'รายจ่ายรวม (ไม่รวมต้นทุนร้าน)');
+      setTxt('sumProfitLabel', isAll ? 'กำไร / ขาดทุน สะสมตั้งแต่เปิดร้าน' : 'สรุปขาดทุน หรือ กำไร');
 
       const plCard = document.getElementById('netProfitLossCard');
       const plBadge = document.getElementById('profitLossBadge');
@@ -2255,17 +2651,21 @@ function doPost(e) {
       const marginEl = document.getElementById('sumProfitMargin');
 
       plText.textContent = (netPL > 0 ? '+' : '') + formatMoney(netPL);
-      marginEl.textContent = `อัตรากำไรสุทธิ ${marginPct.toFixed(2)}%`;
+      if (isAll && capexTotal) {
+        marginEl.textContent = netPL >= 0 ? 'คืนทุนแล้ว ร้านได้กำไรจริงแล้ว' : `เหลืออีก ${fmtNum(Math.abs(netPL))} บาทถึงจะคืนทุน`;
+      } else {
+        marginEl.textContent = `อัตรากำไรสุทธิ ${marginPct.toFixed(2)}%`;
+      }
 
       if (netPL > 0) {
         plCard.className = 'panel-card p-5 border-2 border-emerald-400 bg-emerald-950/35';
         plBadge.className = 'px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950';
-        plBadge.textContent = 'กำไรสุทธิ';
+        plBadge.textContent = isAll ? 'กำไรสะสม' : 'กำไรสุทธิ';
         plText.className = 'text-3xl font-bold mt-1 text-emerald-300';
       } else if (netPL < 0) {
         plCard.className = 'panel-card p-5 border-2 border-rose-400 bg-rose-950/35';
         plBadge.className = 'px-3 py-0.5 rounded-full text-xs font-bold bg-rose-500 text-white';
-        plBadge.textContent = 'ขาดทุนสุทธิ';
+        plBadge.textContent = isAll ? 'ยังไม่คืนทุน' : 'ขาดทุนสุทธิ';
         plText.className = 'text-3xl font-bold mt-1 text-rose-300';
       } else {
         plCard.className = 'panel-card p-5 border-2 border-slate-500 bg-slate-900';
@@ -2274,108 +2674,164 @@ function doPost(e) {
         plText.className = 'text-3xl font-bold mt-1 text-slate-200';
       }
 
+      const capexEl = document.getElementById('capexBox');
+      if (capexEl) {
+        capexEl.classList.toggle('hidden', !isAll);
+        capexEl.innerHTML = isAll ? capexBoxHTML(cumProfit, netPL) : '';
+      }
+
       renderSummaryCharts(list, incomes, expenses);
       renderSummaryBreakdownBox('summaryIncomeBreakdown', incomes, true);
       renderSummaryBreakdownBox('summaryExpenseBreakdown', expenses, false);
     }
 
+    // ---------------------------------------------------------------------
+    // กราฟ: เรียงมาก→น้อย (สลับได้), กดขยายเต็มจอได้
+    // ---------------------------------------------------------------------
+    let chartSortDir = 'desc';
+    let lastChartData = { list: [], incomes: [], expenses: [] };
+    let fullChartInstance = null;
+
+    function toggleChartSort() {
+      chartSortDir = chartSortDir === 'desc' ? 'asc' : 'desc';
+      updateSortButtons();
+      if (currentPage === 'summary') renderSummaryPage();
+    }
+    function updateSortButtons() {
+      document.querySelectorAll('.chartSortBtn').forEach(b => {
+        b.textContent = chartSortDir === 'desc' ? '↓ เรียง มาก→น้อย' : '↑ เรียง น้อย→มาก';
+      });
+    }
+
+    function chartPairs(entries, mode, limit) {
+      const agg = aggregateBreakdown(entries, mode);
+      let pairs = agg.labels.map((l, i) => ({ l, v: agg.values[i] })).sort((a, b) => b.v - a.v);
+      if (pairs.length > limit) {
+        const rest = pairs.slice(limit - 1);
+        const sum = round2(rest.reduce((s, p) => s + p.v, 0));
+        pairs = pairs.slice(0, limit - 1).concat([{ l: `อื่นๆ (${rest.length} รายการ)`, v: sum }]);
+      }
+      pairs.sort((a, b) => chartSortDir === 'asc' ? a.v - b.v : b.v - a.v);
+      return pairs;
+    }
+
+    function breakdownChartConfig(entries, isIncome, mode, limit, full) {
+      const pairs = chartPairs(entries, mode, limit);
+      const color = isIncome ? 'rgba(52, 211, 153, 0.85)' : 'rgba(251, 113, 133, 0.85)';
+      const maxLen = full ? 40 : 22;
+      return {
+        type: 'bar',
+        data: {
+          labels: pairs.length ? pairs.map(p => p.l) : [isIncome ? 'ไม่มีรายรับ' : 'ไม่มีรายจ่าย'],
+          datasets: [{
+            label: (isIncome ? 'รายรับ' : 'รายจ่าย') + (mode === 'category' ? 'ตามหมวดหมู่' : 'แยกรายการ') + ' (บาท)',
+            data: pairs.length ? pairs.map(p => p.v) : [0],
+            backgroundColor: color, borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => ' ' + fmtNum(c.parsed.x) + ' ฿' } }
+          },
+          scales: {
+            x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+            y: {
+              ticks: {
+                color: '#e2e8f0', autoSkip: false, font: { size: full ? 14 : 11 },
+                callback: function (v) { const s = String(this.getLabelForValue(v)); return s.length > maxLen ? s.slice(0, maxLen - 1) + '…' : s; }
+              },
+              grid: { display: false }
+            }
+          }
+        }
+      };
+    }
+
+    function barCompareConfig(list, full) {
+      const dateSet = Array.from(new Set(list.map(t => t.date))).sort((a, b) => ddmmyyyyToISO(a).localeCompare(ddmmyyyyToISO(b)));
+      const sumFor = (pred) => list.filter(pred).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      let labels, inc, exp;
+      if (dateSet.length > 62) {
+        // ช่วงยาว รวมเป็นรายรอบบัญชี (6–5)
+        const keys = Array.from(new Set(list.map(t => getCycleKey(t.date)).filter(Boolean))).sort();
+        labels = keys.map(k => { const [y, m] = k.split('-').map(Number); return `${TH_MONTHS_SHORT[m]} ${String(y + 543).slice(2)}`; });
+        inc = keys.map(k => round2(sumFor(t => t.type === 'income' && getCycleKey(t.date) === k)));
+        exp = keys.map(k => round2(sumFor(t => t.type === 'expense' && getCycleKey(t.date) === k)));
+      } else {
+        labels = dateSet;
+        inc = dateSet.map(d => round2(sumFor(t => t.date === d && t.type === 'income')));
+        exp = dateSet.map(d => round2(sumFor(t => t.date === d && t.type === 'expense')));
+      }
+      return {
+        type: 'bar',
+        data: {
+          labels: labels.length ? labels : ['ไม่มีข้อมูล'],
+          datasets: [
+            { label: 'รายรับ (บาท)', data: inc.length ? inc : [0], backgroundColor: 'rgba(52, 211, 153, 0.8)' },
+            { label: 'รายจ่าย (บาท)', data: exp.length ? exp : [0], backgroundColor: 'rgba(251, 113, 133, 0.8)' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#e2e8f0' } },
+            tooltip: { callbacks: { label: c => ' ' + c.dataset.label.replace(' (บาท)', '') + ' ' + fmtNum(c.parsed.y) + ' ฿' } }
+          },
+          scales: {
+            x: { ticks: { color: '#cbd5e1', font: { size: full ? 13 : 11 } }, grid: { color: 'rgba(148,163,184,0.12)' } },
+            y: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } }
+          }
+        }
+      };
+    }
+
     function renderSummaryCharts(list, incomes, expenses) {
+      lastChartData = { list, incomes, expenses };
       if (typeof Chart === 'undefined') return;
       try {
-        const dateSet = Array.from(new Set(list.map(t => t.date))).sort((a, b) => ddmmyyyyToISO(a).localeCompare(ddmmyyyyToISO(b)));
-        const incSeries = dateSet.map(d => Math.round(list.filter(t => t.date === d && t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0) * 100) / 100);
-        const expSeries = dateSet.map(d => Math.round(list.filter(t => t.date === d && t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0) * 100) / 100);
-
-        const barCtx = document.getElementById('barComparisonChart')?.getContext('2d');
-        if (barChartInstance) {
-          barChartInstance.destroy();
-          barChartInstance = null;
-        }
-        if (barCtx) {
-          barChartInstance = new Chart(barCtx, {
-            type: 'bar',
-            data: {
-              labels: dateSet.length ? dateSet : ['ไม่มีข้อมูล'],
-              datasets: [
-                { label: 'รายรับ (บาท)', data: incSeries.length ? incSeries : [0], backgroundColor: 'rgba(52, 211, 153, 0.8)' },
-                { label: 'รายจ่าย (บาท)', data: expSeries.length ? expSeries : [0], backgroundColor: 'rgba(251, 113, 133, 0.8)' }
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { labels: { color: '#e2e8f0' } } },
-              scales: {
-                x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } },
-                y: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } }
-              }
-            }
-          });
-        }
-
-        const incAgg = aggregateBreakdown(incomes, incomeChartMode);
-        const incCtx = document.getElementById('incomeDetailChart')?.getContext('2d');
-        if (incomeDetailChartInstance) {
-          incomeDetailChartInstance.destroy();
-          incomeDetailChartInstance = null;
-        }
-        if (incCtx) {
-          incomeDetailChartInstance = new Chart(incCtx, {
-            type: 'bar',
-            data: {
-              labels: incAgg.labels.length ? incAgg.labels : ['ไม่มีรายรับ'],
-              datasets: [{
-                label: incomeChartMode === 'category' ? 'ยอดรายรับตามหมวดหมู่ (บาท)' : 'ยอดรายรับแยกรายการ (บาท)',
-                data: incAgg.values.length ? incAgg.values : [0],
-                backgroundColor: ['rgba(52, 211, 153, 0.85)', 'rgba(16, 185, 129, 0.85)', 'rgba(45, 212, 191, 0.85)', 'rgba(56, 189, 248, 0.85)', 'rgba(163, 230, 53, 0.85)'],
-                borderRadius: 6
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { labels: { color: '#e2e8f0' } } },
-              scales: {
-                x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } },
-                y: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } }
-              }
-            }
-          });
-        }
-
-        const expAgg = aggregateBreakdown(expenses, expenseChartMode);
-        const expCtx = document.getElementById('expenseDetailChart')?.getContext('2d');
-        if (expenseDetailChartInstance) {
-          expenseDetailChartInstance.destroy();
-          expenseDetailChartInstance = null;
-        }
-        if (expCtx) {
-          expenseDetailChartInstance = new Chart(expCtx, {
-            type: 'bar',
-            data: {
-              labels: expAgg.labels.length ? expAgg.labels : ['ไม่มีรายจ่าย'],
-              datasets: [{
-                label: expenseChartMode === 'category' ? 'ยอดรายจ่ายตามหมวดหมู่ (บาท)' : 'ยอดรายจ่ายแยกรายการ (บาท)',
-                data: expAgg.values.length ? expAgg.values : [0],
-                backgroundColor: ['rgba(251, 113, 133, 0.85)', 'rgba(244, 63, 94, 0.85)', 'rgba(251, 191, 36, 0.85)', 'rgba(192, 132, 252, 0.85)', 'rgba(249, 115, 22, 0.85)'],
-                borderRadius: 6
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { labels: { color: '#e2e8f0' } } },
-              scales: {
-                x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } },
-                y: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.12)' } }
-              }
-            }
-          });
-        }
+        const mk = (canvasId, inst, cfg) => {
+          if (inst) { inst.destroy(); }
+          const ctx = document.getElementById(canvasId)?.getContext('2d');
+          return ctx ? new Chart(ctx, cfg) : null;
+        };
+        barChartInstance = mk('barComparisonChart', barChartInstance, barCompareConfig(list, false));
+        incomeDetailChartInstance = mk('incomeDetailChart', incomeDetailChartInstance, breakdownChartConfig(incomes, true, incomeChartMode, 12, false));
+        expenseDetailChartInstance = mk('expenseDetailChart', expenseDetailChartInstance, breakdownChartConfig(expenses, false, expenseChartMode, 12, false));
       } catch (err) {
         console.error('Chart rendering error:', err);
       }
     }
+
+    function openChartFull(which) {
+      if (typeof Chart === 'undefined') { alert('ยังโหลดกราฟไม่สำเร็จ ลองเชื่อมต่ออินเทอร์เน็ตแล้วเปิดใหม่'); return; }
+      closeChartFull();
+      const d = lastChartData;
+      let cfg, title;
+      if (which === 'bar') { cfg = barCompareConfig(d.list, true); title = '📈 เปรียบเทียบรายรับ vs รายจ่าย'; }
+      else if (which === 'inc') { cfg = breakdownChartConfig(d.incomes, true, incomeChartMode, 40, true); title = '💚 รายละเอียดรายรับ'; }
+      else { cfg = breakdownChartConfig(d.expenses, false, expenseChartMode, 40, true); title = '❤️ รายละเอียดรายจ่าย'; }
+      const ov = document.createElement('div');
+      ov.id = 'chartFullOverlay';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.97);display:flex;flex-direction:column;padding:12px;';
+      ov.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:#f1f5f9;font-weight:700;font-size:18px;">
+          <span>${title}</span>
+          <span style="display:flex;gap:8px;">
+            ${which === 'bar' ? '' : '<button type="button" class="chartSortBtn" onclick="toggleChartSort();openChartFull(\'' + which + '\')" style="padding:6px 12px;border-radius:10px;background:#1e293b;border:1px solid #475569;color:#e2e8f0;font-size:13px;"></button>'}
+            <button type="button" onclick="closeChartFull()" style="padding:6px 14px;border-radius:10px;background:#be123c;color:#fff;font-weight:700;">✕ ปิด</button>
+          </span></div>
+        <div style="flex:1;position:relative;min-height:0;"><canvas id="chartFullCanvas"></canvas></div>`;
+      document.body.appendChild(ov);
+      updateSortButtons();
+      fullChartInstance = new Chart(document.getElementById('chartFullCanvas').getContext('2d'), cfg);
+    }
+    function closeChartFull() {
+      if (fullChartInstance) { fullChartInstance.destroy(); fullChartInstance = null; }
+      const ov = document.getElementById('chartFullOverlay');
+      if (ov) ov.remove();
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeChartFull(); });
 
     function renderSummaryBreakdownBox(containerId, items, isIncome) {
       const container = document.getElementById(containerId);
@@ -2602,9 +3058,14 @@ function doPost(e) {
         const el = document.getElementById(id);
         if (el && !el.value) el.value = today;
       });
-      ['payrollCycleMonthInput', 'sumMonthInput'].forEach(id => {
+      ['payrollCycleMonthInput'].forEach(id => {
         const el = document.getElementById(id);
         if (el && !el.value) el.value = month;
+      });
+      // เดือนในหน้าบันทึกและสรุป = รอบบัญชี (เริ่มวันที่ 6) ค่าเริ่มต้นคือรอบปัจจุบัน
+      ['ledgerMonthInput', 'sumMonthInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = currentCycleMMYYYY();
       });
     }
 
