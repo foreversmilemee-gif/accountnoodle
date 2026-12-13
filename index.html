@@ -275,6 +275,11 @@
             </div>
           </div>
 
+          <label class="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-3 py-2 text-sm text-emerald-100 cursor-pointer">
+            <input type="checkbox" id="incomeShiftYesterday" checked class="mt-1 w-4 h-4" />
+            <span><span class="font-bold">รายรับแอปออนไลน์ (หมวดแอปเดลิเวอรี่): ลงเป็นยอดขายของเมื่อวาน</span><br><span class="text-xs text-emerald-200/80">เงินเข้าวันที่เลือก = ยอดขายเมื่อวาน ระบบลงวันที่ขายให้ และจดวันที่เงินเข้าจริงไว้ (เมื่อลงวันที่ 6 จะไปอยู่วันที่ 5)</span></span>
+          </label>
+
           <div class="flex gap-2.5 pt-1">
             <button type="button" onclick="saveTransaction('income')" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base shadow-lg shadow-emerald-950/50 transition">
               ➕ บันทึกรายรับ
@@ -356,6 +361,7 @@
               <div id="ledgerIncomeTotal" class="text-xl font-bold text-emerald-300">0.00 ฿</div>
             </div>
           </div>
+          <div id="reserveLedgerBox" class="mb-4"></div>
           <div id="incomeListContainer" class="space-y-4 max-h-[620px] overflow-y-auto scroll-area pr-1"></div>
         </div>
 
@@ -368,7 +374,6 @@
               <div id="ledgerExpenseTotal" class="text-xl font-bold text-rose-300">0.00 ฿</div>
             </div>
           </div>
-          <div id="reserveLedgerBox" class="mb-4"></div>
           <div id="expenseListContainer" class="space-y-4 max-h-[620px] overflow-y-auto scroll-area pr-1"></div>
         </div>
       </div>
@@ -753,6 +758,7 @@ function doPost(e) {
   <script>
     const STORAGE_KEY = 'aunyong_noodle_accounting_v1';
     const CAPEX_CATEGORY = 'ต้นทุนเปิดร้าน';           // เงินลงทุนช่วงเปิดร้าน (ไม่นับในกำไรรายรอบ)
+    const ONLINE_INCOME_CATEGORY = 'แอปเดลิเวอรี่'; // รายรับแอปออนไลน์ ลงเป็นยอดขายของเมื่อวาน
     const REPAY_CATEGORY = 'จ่ายคืนเงินลงทุน';         // จ่ายคืนอา/พ่อ/อันยอง (ไม่นับเป็นรายจ่ายร้าน)
     const CAPEX_ITEMS = ['ซื้อของเข้าร้าน+รีโนเวท', 'ค่ามัดจำ', 'ค่าเช่าเดือนแรก', 'พี่โจ้ (เงินลงทุนเปิดร้าน)', 'พี่โจ้ (คืนเงินยืม)', 'ยืมอา', 'ยืมพ่อ'];
     const REPAY_ITEMS = ['คืนอา', 'คืนพ่อ', 'คืนอันยอง', 'คืนพี่โจ้'];
@@ -1552,6 +1558,16 @@ function doPost(e) {
 
       if (!Array.isArray(appState.transactions)) appState.transactions = [];
 
+      // รายรับแอปออนไลน์: เงินที่เข้าวันที่เลือก คือยอดขายของเมื่อวาน
+      let saleDate = dateStr, receivedDate = '';
+      const shiftEl = document.getElementById('incomeShiftYesterday');
+      if (isIncome && !editId && category === ONLINE_INCOME_CATEGORY && shiftEl && shiftEl.checked) {
+        const d = localDateFromISO(ddmmyyyyToISO(dateStr));
+        d.setDate(d.getDate() - 1);
+        saleDate = isoToDDMMYYYY(isoFromLocalDate(d));
+        receivedDate = dateStr;
+      }
+
       if (editId) {
         const idx = appState.transactions.findIndex(t => t.id === editId);
         if (idx !== -1) {
@@ -1563,24 +1579,29 @@ function doPost(e) {
             channel,
             category
           };
+          syncPayrollFromTransaction(appState.transactions[idx]);
         }
         cancelEditTransaction(type);
       } else {
-        appState.transactions.unshift({
+        const newTx = {
           id: 'tx-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
           type,
-          date: dateStr,
+          date: saleDate,
           title,
           amount,
           channel,
           category
-        });
+        };
+        if (receivedDate) newTx.receivedDate = receivedDate;
+        appState.transactions.unshift(newTx);
+        if (receivedDate) showSyncStatus(`บันทึกเป็นยอดขายวันที่ ${saleDate} (เงินเข้าจริง ${receivedDate})`);
         if (itemSelect) itemSelect.value = '';
         if (amountInput) amountInput.value = '';
       }
 
       saveState();
       renderLedger();
+      renderPayrollPage();
     }
 
     function editTransaction(id) {
@@ -1648,8 +1669,25 @@ function doPost(e) {
     function deleteTransaction(id) {
       if (!Array.isArray(appState.transactions)) return;
       appState.transactions = appState.transactions.filter(t => t.id !== id);
+      // ถ้าเป็นรายการเบิก/จ่ายเงินเดือน ลบประวัติในหน้าเงินเดือนด้วย
+      if (Array.isArray(appState.payrollRecords)) {
+        appState.payrollRecords = appState.payrollRecords.filter(r => String(r.linkedTxId) !== String(id));
+      }
       saveState();
       renderLedger();
+      renderPayrollPage();
+    }
+
+    // แก้รายการเบิก/จ่ายเงินเดือนที่หน้าบันทึกรายจ่าย ให้ประวัติหน้าเงินเดือนตรงกัน
+    function syncPayrollFromTransaction(tx) {
+      if (!tx || !Array.isArray(appState.payrollRecords)) return;
+      appState.payrollRecords.forEach(r => {
+        if (String(r.linkedTxId) !== String(tx.id)) return;
+        r.amount = tx.amount;
+        r.date = tx.date;
+        const p = String(tx.date).split('/');
+        if (p.length === 3) r.cycleMonth = `${p[1]}/${p[2]}`;
+      });
     }
 
     function setLedgerDateMode(mode) {
@@ -1862,6 +1900,7 @@ function doPost(e) {
                 <div class="flex flex-wrap gap-1.5 text-xs">
                   <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-600 text-sky-300">${escapeHTML(tx.channel)}</span>
                   <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-600 text-amber-200">${escapeHTML(tx.category)}</span>
+                  ${tx.receivedDate ? `<span class="px-2 py-0.5 rounded-md bg-emerald-950 border border-emerald-500/50 text-emerald-200">💸 ขายวันนี้ · เงินเข้าจริง ${escapeHTML(tx.receivedDate)}</span>` : ''}
                 </div>
               </div>
             </div>
@@ -2852,7 +2891,7 @@ function doPost(e) {
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-sm">
             <div>
               <span class="font-medium text-white">${escapeHTML(item.title)}</span>
-              <span class="text-xs text-slate-400 ml-1.5">[${escapeHTML(item.category)} • ${escapeHTML(item.channel)}]</span>
+              <span class="text-xs text-slate-400 ml-1.5">[${escapeHTML(item.category)} • ${escapeHTML(item.channel)}${item.receivedDate ? ' • เงินเข้าจริง ' + escapeHTML(item.receivedDate) : ''}]</span>
             </div>
             <span class="font-bold ${valClass} shrink-0">${formatMoney(item.amount)}</span>
           </div>
