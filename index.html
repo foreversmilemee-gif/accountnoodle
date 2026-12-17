@@ -210,12 +210,6 @@
           </div>
           <button type="button" onclick="renderLedger()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">ดูย้อนหลัง</button>
         </div>
-
-        <!-- Category Pills -->
-        <div class="space-y-2">
-          <div class="text-sm font-semibold text-slate-300">กรองตามหมวดหมู่:</div>
-          <div id="categoryFilterPills" class="flex flex-wrap items-center gap-2"></div>
-        </div>
       </div>
 
       <!-- Entry Boxes: Green Income Left / Red Expense Right -->
@@ -224,7 +218,7 @@
         <div class="panel-card income-box p-5 space-y-4">
           <div class="flex items-center justify-between gap-2 border-b border-emerald-500/30 pb-3">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="incomeBoxTitleText" class="text-xl font-bold text-emerald-300">บันทึกรายรับ (ฝั่งซ้าย)</h2>
+              <h2 id="incomeBoxTitleText" class="text-xl font-bold text-emerald-300">บันทึกรายรับ</h2>
               <button type="button" onclick="startInlineEdit('incomeBoxTitle', 'incomeBoxTitleText')" class="px-2 py-0.5 rounded-md bg-emerald-950/80 hover:bg-emerald-900 text-emerald-200 text-xs border border-emerald-500/40">
                 ✏️ แก้ไข
               </button>
@@ -288,7 +282,7 @@
         <div class="panel-card expense-box p-5 space-y-4">
           <div class="flex items-center justify-between gap-2 border-b border-rose-500/30 pb-3">
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="expenseBoxTitleText" class="text-xl font-bold text-rose-300">บันทึกรายจ่าย (ฝั่งขวา)</h2>
+              <h2 id="expenseBoxTitleText" class="text-xl font-bold text-rose-300">บันทึกรายจ่าย</h2>
               <button type="button" onclick="startInlineEdit('expenseBoxTitle', 'expenseBoxTitleText')" class="px-2 py-0.5 rounded-md bg-rose-950/80 hover:bg-rose-900 text-rose-200 text-xs border border-rose-500/40">
                 ✏️ แก้ไข
               </button>
@@ -353,7 +347,7 @@
         <!-- Left Income Display -->
         <div class="panel-card income-box p-5 flex flex-col">
           <div class="flex items-center justify-between gap-2 border-b border-emerald-500/35 pb-3 mb-4">
-            <h3 id="incomeDisplayTitle" class="text-xl font-bold text-emerald-300">รายการรายรับ (ฝั่งซ้าย)</h3>
+            <h3 id="incomeDisplayTitle" class="text-xl font-bold text-emerald-300">รายการรายรับ</h3>
             <div class="text-right">
               <div class="text-xs text-emerald-200/80">รวมรายรับที่แสดง</div>
               <div id="ledgerIncomeTotal" class="text-xl font-bold text-emerald-300">0.00 ฿</div>
@@ -366,7 +360,7 @@
         <!-- Right Expense Display -->
         <div class="panel-card expense-box p-5 flex flex-col">
           <div class="flex items-center justify-between gap-2 border-b border-rose-500/35 pb-3 mb-4">
-            <h3 id="expenseDisplayTitle" class="text-xl font-bold text-rose-300">รายการรายจ่าย (ฝั่งขวา)</h3>
+            <h3 id="expenseDisplayTitle" class="text-xl font-bold text-rose-300">รายการรายจ่าย</h3>
             <div class="text-right">
               <div class="text-xs text-rose-200/80">รวมรายจ่ายที่แสดง</div>
               <div id="ledgerExpenseTotal" class="text-xl font-bold text-rose-300">0.00 ฿</div>
@@ -377,9 +371,15 @@
       </div>
 
       <!-- Channel filter (moved to bottom) -->
-      <div class="panel-card p-5 space-y-2">
-        <div class="text-sm font-semibold text-slate-300">กรองตามช่องทาง:</div>
-        <div id="channelFilterPills" class="flex flex-wrap items-center gap-2"></div>
+      <div class="panel-card p-5 space-y-4">
+        <div class="space-y-2">
+          <div class="text-sm font-semibold text-slate-300">กรองตามหมวดหมู่:</div>
+          <div id="categoryFilterPills" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-sm font-semibold text-slate-300">กรองตามช่องทาง:</div>
+          <div id="channelFilterPills" class="flex flex-wrap items-center gap-2"></div>
+        </div>
       </div>
 
     </section>
@@ -677,6 +677,20 @@
     </div>
   </div>
 
+  <div id="cashCountModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="panel-card w-full max-w-lg p-6 space-y-4 border-2 border-amber-400/60 shadow-2xl max-h-[90vh] overflow-y-auto scroll-area">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-xl font-bold text-amber-300">🧮 นับเงินสดในร้าน</h3>
+        <button type="button" onclick="closeCashCountModal()" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <div id="cashCountBody" class="space-y-3"></div>
+      <div class="flex gap-2.5">
+        <button type="button" onclick="confirmCashCount()" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">✅ ปรับยอดให้ตรงจริง</button>
+        <button type="button" onclick="closeCashCountModal()" class="px-4 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold text-sm">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
   <div id="yearSetupModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="panel-card w-full max-w-lg p-6 space-y-4 border-2 border-sky-400/60 shadow-2xl max-h-[90vh] overflow-y-auto scroll-area">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
@@ -684,9 +698,18 @@
         <button type="button" onclick="closeYearSetupModal()" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
       </div>
       <div class="space-y-3">
+        <div class="rounded-xl border border-slate-700 p-3 space-y-2">
+          <div class="text-sm font-bold text-amber-300">ยอดอ้างอิงจริง (ใช้คำนวณเงินสด/ธนาคารต่อจากวันนั้น)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-xs text-slate-300 mb-1">เงินสดในร้าน (บาท) รวมเงินสำรอง</label><input type="number" step="0.01" min="0" id="setupCashAmt" class="input-dark w-full font-semibold" /></div>
+            <div><label class="block text-xs text-slate-300 mb-1">วันที่นับ (เช้าวันนั้น) วว/ดด/ปปปป</label><input type="text" id="setupCashDate" class="input-dark w-full" /></div>
+            <div><label class="block text-xs text-slate-300 mb-1">บัญชีกำไรธนาคาร (บาท)</label><input type="number" step="0.01" min="0" id="setupBankAmt" class="input-dark w-full font-semibold" /></div>
+            <div><label class="block text-xs text-slate-300 mb-1">ยอด ณ วันที่ วว/ดด/ปปปป</label><input type="text" id="setupBankDate" class="input-dark w-full" /></div>
+          </div>
+        </div>
         <div>
-          <label class="block text-sm font-medium text-sky-200 mb-1">เงินในบัญชีธนาคาร ณ 6 ม.ค. 2570 (บาท) — ระบบจะหักเงินสำรอง 30,000 ให้</label>
-          <input type="number" step="0.01" min="0" id="setupBank" placeholder="ยังไม่ทราบ เว้นว่างไว้ก่อนได้" class="input-dark w-full font-semibold" />
+          <label class="block text-sm font-medium text-sky-200 mb-1">กำไรสะสมตั้งต้นปี 2570 (บาท) — เว้นว่าง = ให้โปรแกรมคำนวณเองจากยอดอ้างอิงจริง ณ 5 ม.ค. 2570</label>
+          <input type="number" step="0.01" id="setupBank" placeholder="เว้นว่างไว้ = อัตโนมัติ (แนะนำ)" class="input-dark w-full font-semibold" />
         </div>
         <div>
           <label class="block text-sm font-medium text-sky-200 mb-1">ต้นทุนร้าน (บาท)</label>
@@ -843,21 +866,39 @@ function doPost(e) {
     const UTIL_CATEGORY = 'ค่าน้ำ/ไฟ/เน็ต';
     const DEFAULT_OPENING_COST = 433052.93;
     const DEFAULT_RENT = 20000;
-    function isNewYearActive() { return todayISO() >= NEW_YEAR_START_ISO; }
+    const DEFAULT_ANCHOR_DATE = '17/12/2026';
+    const DEFAULT_ANCHOR_CASH = 49251.14;    // เงินสดในร้านเช้าวันที่ 17 ธ.ค. 2569 (รวมเงินสำรอง 30,000)
+    const DEFAULT_ANCHOR_BANK = 229300;      // กำไรที่โอนเก็บในบัญชีธนาคารกรุงไทย
+    // v14: ยกเลิกการตัดปี/ล็อกปี 2569 — บัญชีต่อเนื่องตั้งแต่เปิดร้าน
+    function isNewYearActive() { return false; }
     function isLockedDate(ddmmyyyy) { return isNewYearActive() && ddmmyyyyToISO(ddmmyyyy) <= HISTORY_END_ISO; }
 
     function ensureNewYearState(st) {
       if (!st) return st;
+      if (st.titles && typeof st.titles === 'object') {
+        ['incomeBoxTitle', 'expenseBoxTitle'].forEach(k => {
+          if (typeof st.titles[k] === 'string') st.titles[k] = st.titles[k].replace(/\s*\((ฝั่งซ้าย|ฝั่งขวา)\)/g, '').trim();
+        });
+      }
       const ys = (st.yearSetup && typeof st.yearSetup === 'object') ? st.yearSetup : {};
+      const bankTouched = !!ys.bankTouched;
       const hasBank = ys.openingBank !== null && ys.openingBank !== undefined && ys.openingBank !== '' && Number.isFinite(Number(ys.openingBank));
       st.yearSetup = {
-        openingBank: hasBank ? Number(ys.openingBank) : null,
+        openingBank: (hasBank && !(Number(ys.openingBank) === 259300 && !bankTouched)) ? Number(ys.openingBank) : null,
+        bankTouched,
         openingCost: (Number.isFinite(Number(ys.openingCost)) && Number(ys.openingCost) > 0) ? Number(ys.openingCost) : DEFAULT_OPENING_COST,
         creditors: Array.isArray(ys.creditors)
           ? ys.creditors.map(c => ({ name: String((c && c.name) || '').trim(), amount: Number(c && c.amount) || 0 })).filter(c => c.name)
           : [{ name: 'อา', amount: 40000 }, { name: 'พ่อ', amount: 150000 }]
       };
       st.cycleCloses = (st.cycleCloses && typeof st.cycleCloses === 'object') ? st.cycleCloses : {};
+      const an = (st.anchors && typeof st.anchors === 'object') ? st.anchors : {};
+      const okDate = d => typeof d === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(d);
+      const okNum = (v, def) => (v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v))) ? Number(v) : def;
+      st.anchors = {
+        cash: { date: okDate(an.cash && an.cash.date) ? an.cash.date : DEFAULT_ANCHOR_DATE, amount: okNum(an.cash && an.cash.amount, DEFAULT_ANCHOR_CASH) },
+        bank: { date: okDate(an.bank && an.bank.date) ? an.bank.date : DEFAULT_ANCHOR_DATE, amount: okNum(an.bank && an.bank.amount, DEFAULT_ANCHOR_BANK) }
+      };
       const fc = (st.fixCost && typeof st.fixCost === 'object') ? st.fixCost : {};
       st.fixCost = { rent: (Number.isFinite(Number(fc.rent)) && Number(fc.rent) > 0) ? Number(fc.rent) : DEFAULT_RENT };
 
@@ -959,8 +1000,8 @@ function doPost(e) {
         updatedAt: '',
         titles: {
           storeTitle: 'โปรแกรมบัญชีร้านก๋วยเตี๋ยวอัญยงค์',
-          incomeBoxTitle: 'รายรับ (ฝั่งซ้าย)',
-          expenseBoxTitle: 'รายจ่าย (ฝั่งขวา)',
+          incomeBoxTitle: 'รายรับ',
+          expenseBoxTitle: 'รายจ่าย',
           payrollSectionTitle: 'จัดการเงินเดือนพนักงาน & เบิกล่วงหน้า'
         },
         incomeItems: [
@@ -1140,6 +1181,7 @@ function doPost(e) {
         payrollRecords: Array.isArray(incoming.payrollRecords) ? incoming.payrollRecords : [],
         yearSetup: incoming.yearSetup,
         cycleCloses: incoming.cycleCloses,
+        anchors: incoming.anchors,
         fixCost: incoming.fixCost,
         driveSettings: Object.assign({}, prevDrive, incoming.driveSettings || {}, {
           webAppUrl: incomingUrl || prevDrive.webAppUrl || DEFAULT_WEB_APP_URL
@@ -1180,6 +1222,7 @@ function doPost(e) {
           payrollRecords: Array.isArray(parsed.payrollRecords) ? parsed.payrollRecords : [],
           yearSetup: parsed.yearSetup,
           cycleCloses: parsed.cycleCloses,
+          anchors: parsed.anchors,
           fixCost: parsed.fixCost,
           driveSettings: mergedDrive
         };
@@ -2551,22 +2594,105 @@ function doPost(e) {
         for (let n = 0; n < 3 && firstKey && pk >= firstKey; n++) { prevKeys.push(pk); pk = prevCycleKey(pk); }
         const avg = prevKeys.length ? round2(prevKeys.reduce((s, c) => s + (m[c] || 0), 0) / prevKeys.length) : 0;
         const paid = m[key] || 0;
-        rows.push({ id: k, label, hint: prevKeys.length ? `ประมาณจากค่าเฉลี่ย ${prevKeys.length} รอบล่าสุด` : 'ยังไม่มีข้อมูลย้อนหลังสำหรับค่าเฉลี่ย', plan: avg, paid, remaining: round2(Math.max(0, avg - paid)), kind: 'util' });
+        const prevPaid = m[prevCycleKey(key)] || 0;
+        const delta = (paid > 0 && prevPaid > 0) ? round2(paid - prevPaid) : null;
+        // จ่ายแล้วไม่ว่ายอดเท่าไร ถือว่าจ่ายครบ (ยอดตั้งจากค่าเฉลี่ยเท่านั้น)
+        rows.push({ id: k, label, hint: prevKeys.length ? `ประมาณจากค่าเฉลี่ย ${prevKeys.length} รอบล่าสุด` : 'ยังไม่มีข้อมูลย้อนหลังสำหรับค่าเฉลี่ย', plan: avg, paid, prevPaid, delta, remaining: paid > 0 ? 0 : avg, kind: 'util' });
       });
       const totalRemaining = round2(rows.reduce((s, r) => s + r.remaining, 0));
       const totalPlan = round2(rows.reduce((s, r) => s + r.plan, 0));
       return { rows, totalRemaining, totalPlan };
     }
 
+    /* ===== วันหยุด / วันทำการที่เหลือ / เป้าหมายให้ถึง fix cost ===== */
+    // ร้านหยุดวันอังคารเว้นอังคาร (ทุก 14 วัน) นับจากวันอังคารที่ 1 ธ.ค. 2569 (ค.ศ. 2026): 1, 15, 29 ธ.ค., 12, 26 ม.ค., 9, 23 ก.พ. ...
+    const CLOSED_DAY_ANCHOR_UTC = Date.UTC(2026, 11, 1);
+    function isoToUTC(iso) { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); }
+    function utcToISO(ms) { return new Date(ms).toISOString().slice(0, 10); }
+    function isClosedDay(iso) {
+      const diff = Math.round((isoToUTC(iso) - CLOSED_DAY_ANCHOR_UTC) / 86400000);
+      return diff >= 0 && diff % 14 === 0;
+    }
+
+    function cycleDaysInfo(key) {
+      const [startISO, endISO] = cycleRangeISO(key);
+      const today = todayISO();
+      const from = today > startISO ? today : startISO;
+      const closed = [];
+      let totalWork = 0, remainingWork = 0, remainingCal = 0;
+      for (let ms = isoToUTC(startISO); ms <= isoToUTC(endISO); ms += 86400000) {
+        const iso = utcToISO(ms);
+        const isClosed = isClosedDay(iso);
+        if (isClosed) closed.push(iso); else totalWork++;
+        if (today <= endISO && iso >= from) { remainingCal++; if (!isClosed) remainingWork++; }
+      }
+      return { startISO, endISO, closed, totalWork, remainingWork, remainingCal, ended: today > endISO, notStarted: today < startISO };
+    }
+
+    // สัดส่วนรายจ่ายอื่น (ไม่ใช่ fix cost) ต่อรายรับ เฉลี่ย 3 รอบบัญชีก่อนหน้า
+    function variableCostRatio(key) {
+      const keys = [];
+      let k = prevCycleKey(key);
+      for (let i = 0; i < 3; i++) { keys.push(k); k = prevCycleKey(k); }
+      const per = {};
+      keys.forEach(kk => { per[kk] = { inc: 0, varExp: 0 }; });
+      (appState.transactions || []).forEach(t => {
+        const ck = getCycleKey(t.date);
+        if (!per[ck]) return;
+        const a = Number(t.amount) || 0;
+        if (t.type === 'income') per[ck].inc += a;
+        else if (isOperatingExpense(t) && t.category !== RENT_CATEGORY && t.category !== UTIL_CATEGORY && t.category !== SALARY_CATEGORY) per[ck].varExp += a;
+      });
+      let inc = 0, varExp = 0, work = 0;
+      keys.forEach(kk => {
+        if (per[kk].inc > 0) { inc += per[kk].inc; varExp += per[kk].varExp; work += cycleDaysInfo(kk).totalWork; }
+      });
+      const ratio = inc > 0 ? varExp / inc : 0.6;
+      const margin = Math.max(0.1, 1 - ratio);
+      return { ratio, margin, avgPerWorkDay: work > 0 ? round2(inc / work) : 0 };
+    }
+
+    function fixCostRowHint(r) {
+      if (r.kind !== 'util') return escapeHTML(r.hint);
+      if (r.paid > 0) {
+        if (r.delta === null) return '<span class="text-emerald-300">จ่ายแล้ว</span>';
+        const word = r.delta > 0 ? 'เพิ่มขึ้น' : (r.delta < 0 ? 'ลดลง' : 'เท่าเดิม');
+        const cls = r.delta > 0 ? 'text-rose-300' : (r.delta < 0 ? 'text-emerald-300' : 'text-slate-300');
+        return `<span class="${cls}">${word}${r.delta !== 0 ? ' ' + fmtNum(Math.abs(r.delta)) + ' ฿' : ''} จากรอบก่อน (${fmtNum(r.prevPaid)} ฿)</span>`;
+      }
+      return escapeHTML(r.hint) + (r.prevPaid > 0 ? ` · รอบก่อนจ่าย ${fmtNum(r.prevPaid)} ฿` : '');
+    }
+
     function fixCostBoxHTML(key, netPL) {
       const fx = computeFixCost(key);
       const after = round2(netPL - fx.totalRemaining);
+      const days = cycleDaysInfo(key);
+      const vr = variableCostRatio(key);
+      const shortfall = after < 0 ? round2(-after) : 0;
+      const salesNeeded = shortfall > 0 ? round2(shortfall / vr.margin) : 0;
+      const perDay = days.remainingWork > 0 ? round2(salesNeeded / days.remainingWork) : 0;
+      const perWeek = days.remainingCal >= 7 ? round2(salesNeeded / (days.remainingCal / 7)) : salesNeeded;
       const rowsHTML = fx.rows.map(r => `<tr class="border-b border-slate-800">
-          <td class="py-1.5 pr-2 text-slate-100">${escapeHTML(r.label)}<div class="text-xs text-slate-400">${escapeHTML(r.hint)}</div></td>
+          <td class="py-1.5 pr-2 text-slate-100">${escapeHTML(r.label)}<div class="text-xs text-slate-400">${fixCostRowHint(r)}</div></td>
           <td class="py-1.5 px-2 text-right text-slate-200">${r.plan ? formatMoney(r.plan) : '-'}</td>
           <td class="py-1.5 px-2 text-right text-emerald-300">${r.paid ? formatMoney(r.paid) : '-'}</td>
           <td class="py-1.5 pl-2 text-right font-bold ${r.remaining > 0 ? 'text-amber-300' : 'text-emerald-300'}">${r.remaining > 0 ? formatMoney(r.remaining) : 'จ่ายแล้ว'}</td>
         </tr>`).join('');
+      const closedTxt = days.closed.length ? days.closed.map(i => fmtThaiISO(i)).join(', ') : '-';
+      let targetHTML;
+      if (days.ended) {
+        targetHTML = `<div class="text-sm text-slate-300">รอบนี้สิ้นสุดแล้ว ${shortfall > 0 ? `· ยังขาดกำไรอีก <span class="font-bold text-rose-300">${formatMoney(shortfall)}</span> กว่าจะถึง fix cost` : '· กำไรเกิน fix cost แล้ว ✅'}</div>`;
+      } else if (shortfall === 0) {
+        targetHTML = `<div class="text-base font-bold text-emerald-300">✅ ถึงเป้า fix cost แล้ว กำไรหลังหัก fix cost ${formatMoney(after)}</div>
+          <div class="text-xs text-slate-400">เหลือ ${days.remainingWork} วันทำการ (วันที่เหลือในรอบ ${days.remainingCal} วัน)</div>`;
+      } else {
+        targetHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-slate-900 border border-sky-400/50 p-3"><div class="text-xs text-slate-400">ยอดขายที่ต้องทำเพิ่ม (รวมที่เหลือ)</div><div class="text-xl font-bold text-sky-300">${formatMoney(salesNeeded)}</div></div>
+            <div class="rounded-xl bg-slate-900 border border-sky-400/50 p-3"><div class="text-xs text-slate-400">ต่อวัน (เหลือ ${days.remainingWork} วันทำการ)</div><div class="text-xl font-bold text-sky-300">${days.remainingWork > 0 ? formatMoney(perDay) : '-'}</div></div>
+            <div class="rounded-xl bg-slate-900 border border-sky-400/50 p-3"><div class="text-xs text-slate-400">ต่อสัปดาห์ (เหลือ ${days.remainingCal} วันปฏิทิน)</div><div class="text-xl font-bold text-sky-300">${formatMoney(perWeek)}</div></div>
+          </div>
+          <div class="text-xs text-slate-400">ยังขาดกำไรอีก ${formatMoney(shortfall)} ก่อนถึง fix cost · แปลงเป็นยอดขายโดยใช้สัดส่วนรายจ่ายอื่นเฉลี่ย 3 รอบล่าสุด ${(vr.ratio * 100).toFixed(1)}%${vr.avgPerWorkDay ? ` · ยอดขายจริงเฉลี่ย 3 รอบล่าสุด ${fmtNum(vr.avgPerWorkDay)} ฿/วันทำการ` : ''}</div>`;
+      }
       return `<div class="panel-card p-5 space-y-3 border border-amber-400/40">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-base font-bold text-amber-300">📌 fix cost ที่ยังไม่จ่ายในรอบนี้</div>
@@ -2578,9 +2704,14 @@ function doPost(e) {
         </table></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="rounded-xl bg-slate-900 border border-amber-400/50 p-3"><div class="text-xs text-slate-400">รวม fix cost ที่ยังไม่จ่าย</div><div class="text-xl font-bold text-amber-300">${formatMoney(fx.totalRemaining)}</div></div>
-          <div class="rounded-xl bg-slate-900 border ${after >= 0 ? 'border-emerald-400' : 'border-rose-400'} p-3"><div class="text-xs text-slate-400">กำไรหลังหัก fix cost (ที่ยังไม่จ่าย)</div><div class="text-xl font-bold ${after >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${(after > 0 ? '+' : '') + formatMoney(after)}</div></div>
+          <div class="rounded-xl bg-slate-900 border border-slate-600 p-3"><div class="text-xs text-slate-400">กำไรจริงก่อนหัก fix cost</div><div class="text-xl font-bold ${netPL >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${(netPL > 0 ? '+' : '') + formatMoney(netPL)}</div></div>
         </div>
-        <div class="text-xs text-slate-400">กำไรที่แสดงด้านบนยังไม่ได้หัก fix cost ที่ยังไม่ถึงกำหนดจ่าย · ค่าน้ำ ค่าไฟ ค่า wifi ใช้ค่าเฉลี่ย 3 รอบล่าสุดจนกว่าจะบันทึกจ่ายจริง (เมื่อบันทึกจ่ายแล้วจะหักออกให้อัตโนมัติ) · เงินเดือนหักตามที่จ่าย/เบิกล่วงหน้าในหน้าเงินเดือนพนักงาน</div>
+        <div class="rounded-xl border ${shortfall > 0 && !days.ended ? 'border-sky-400/60' : 'border-emerald-400/60'} bg-slate-900/70 p-4 space-y-3">
+          <div class="text-base font-bold text-sky-300">🎯 เป้าหมายให้ถึง fix cost</div>
+          ${targetHTML}
+          <div class="text-xs text-slate-400">วันหยุดในรอบนี้ (อังคารเว้นอังคาร): ${closedTxt} · ตัวเลขเปลี่ยนตามรายรับ รายจ่าย และ fix cost ที่จ่ายจริง</div>
+        </div>
+        <div class="text-xs text-slate-400">ค่าน้ำ ค่าไฟ ค่า wifi ใช้ค่าเฉลี่ย 3 รอบล่าสุดจนกว่าจะบันทึกจ่าย พอบันทึกจ่ายแล้วถือว่าจ่ายครบ ไม่ว่ายอดจริงจะเท่าไร · เงินเดือนหักตามที่จ่าย/เบิกล่วงหน้าในหน้าเงินเดือนพนักงาน</div>
       </div>`;
     }
 
@@ -2709,31 +2840,144 @@ function doPost(e) {
       if (currentPage === 'summary') renderSummaryPage();
     }
 
-    /* ===== บัญชีธนาคารเก็บกำไร + ตั้งค่าปี 2570 / เจ้าหนี้ ===== */
+    /* ===== บัญชีธนาคารเก็บกำไร + ตั้งยอดอ้างอิง / เจ้าหนี้ ===== */
+    /* ===== ยอดอ้างอิงจริง: เงินสดในร้าน / บัญชีกำไรธนาคาร / ฐานะการเงินจริง ===== */
+    function effISO(t) { return ddmmyyyyToISO(t.receivedDate || t.date); }
+
+    // เงินสดในร้าน ณ สิ้นวัน iso = ยอดนับจริง (ณ เช้าวันอ้างอิง) + รายรับ − รายจ่าย − โอนกำไร ± ปรับยอด ตั้งแต่วันอ้างอิงถึง iso
+    function cashAt(iso) {
+      const a = appState.anchors.cash;
+      const ai = ddmmyyyyToISO(a.date);
+      if (!ai || iso < ai) return null;
+      let s = a.amount;
+      (appState.transactions || []).forEach(t => {
+        const i = effISO(t);
+        if (i < ai || i > iso) return;
+        const amt = Number(t.amount) || 0;
+        if (t.type === 'income') s += amt;
+        else if (t.type === 'expense' || t.type === 'transfer') s -= amt;
+        else if (t.type === 'adjust') s += amt;
+      });
+      return round2(s);
+    }
+
+    // ยอดบัญชีกำไรธนาคาร ณ สิ้นวัน iso = ยอดอ้างอิง + รายการโอนกำไรตั้งแต่วันอ้างอิง
+    function bankAt(iso) {
+      const a = appState.anchors.bank;
+      const ai = ddmmyyyyToISO(a.date);
+      if (!ai || iso < ai) return null;
+      let s = a.amount;
+      (appState.transactions || []).forEach(t => {
+        if (t.type !== 'transfer') return;
+        const i = ddmmyyyyToISO(t.date);
+        if (i >= ai && i <= iso) s += Number(t.amount) || 0;
+      });
+      return round2(s);
+    }
+
+    // ยอดตั้งต้นปี 2570 (อัตโนมัติ) = บัญชีกำไรธนาคาร + (เงินสดในร้าน − เงินสำรอง) ณ สิ้นวันที่ 5 ม.ค. 2570
+    function autoOpeningNet() {
+      const c = cashAt(HISTORY_END_ISO), b = bankAt(HISTORY_END_ISO);
+      if (c === null || b === null) return null;
+      return round2(b + (c - RESERVE_TARGET));
+    }
+
     function bankBoxHTML() {
-      const s = appState.yearSetup;
-      const transfers = (appState.transactions || []).filter(t => t.type === 'transfer');
-      const since = transfers.filter(t => ddmmyyyyToISO(t.date) >= NEW_YEAR_START_ISO);
-      const sinceTotal = round2(since.reduce((a, t) => a + (Number(t.amount) || 0), 0));
-      const hasOpening = s.openingBank !== null;
-      const balance = round2((hasOpening ? s.openingBank : 0) + sinceTotal);
-      const last = transfers.slice().sort((a, b) => ddmmyyyyToISO(b.date).localeCompare(ddmmyyyyToISO(a.date))).slice(0, 5);
-      const listHTML = last.length
-        ? last.map(t => `<div class="flex items-center justify-between text-sm"><span class="text-slate-300">${escapeHTML(t.date)} · โอนกำไรเข้าบัญชี</span><span class="font-semibold text-sky-300">${formatMoney(t.amount)}</span></div>`).join('')
-        : '<div class="text-sm text-slate-400">ยังไม่มีรายการโอนกำไร</div>';
+      const today = todayISO();
+      const an = appState.anchors;
+      const cNow = cashAt(today);
+      const bNow = bankAt(today);
+      const cash = cNow === null ? an.cash.amount : cNow;
+      const bank = bNow === null ? an.bank.amount : bNow;
+      const profitCash = round2(cash - RESERVE_TARGET);
+      const accumulated = round2(bank + profitCash);
+      const cost = appState.yearSetup.openingCost;
+      const gap = round2(cost - accumulated);
+      const fxRem = computeFixCost(getCycleKey(getTodayDDMMYYYY())).totalRemaining;
+      const afterFix = round2(accumulated - fxRem);
+      const adj = (appState.transactions || []).filter(t => t.type === 'adjust').sort((a, b) => effISO(b).localeCompare(effISO(a))).slice(0, 3);
+      const transfers = (appState.transactions || []).filter(t => t.type === 'transfer').sort((a, b) => ddmmyyyyToISO(b.date).localeCompare(ddmmyyyyToISO(a.date))).slice(0, 4);
+      const adjHTML = adj.length ? adj.map(t => `<div class="flex items-start justify-between gap-2 text-xs"><span class="text-slate-300">${escapeHTML(t.date)} · ปรับยอดเงินสด ${escapeHTML(t.note || '')}</span><span class="font-semibold ${t.amount >= 0 ? 'text-emerald-300' : 'text-rose-300'} shrink-0">${(t.amount > 0 ? '+' : '') + formatMoney(t.amount)}</span></div>`).join('') : '';
+      const trHTML = transfers.length ? transfers.map(t => `<div class="flex items-center justify-between text-xs"><span class="text-slate-300">${escapeHTML(t.date)} · โอนกำไรเข้าบัญชี</span><span class="font-semibold text-sky-300">${formatMoney(t.amount)}</span></div>`).join('') : '';
+      const reserveOk = cash >= RESERVE_TARGET;
+      const tile = (label, val, cls, border) => `<div class="rounded-xl bg-slate-900 border ${border || 'border-slate-700'} p-3"><div class="text-xs text-slate-400">${label}</div><div class="text-lg font-bold ${cls || 'text-slate-100'}">${val}</div></div>`;
       return `<div class="panel-card p-5 space-y-3 border border-sky-400/40">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-base font-bold text-sky-300">🏦 บัญชีธนาคาร (เก็บกำไรร้าน)</div>
-          <button type="button" onclick="openYearSetupModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-600">⚙️ ตั้งค่าปี 2570 / เจ้าหนี้ / ต้นทุนร้าน</button>
+          <div class="text-base font-bold text-sky-300">🏦 ฐานะการเงินจริงตอนนี้</div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="openCashCountModal()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">🧮 นับเงินสด</button>
+            <button type="button" onclick="openYearSetupModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-600">⚙️ ตั้งยอดอ้างอิง / เจ้าหนี้</button>
+          </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-          <div class="rounded-xl bg-slate-900 border border-slate-700 p-3"><div class="text-xs text-slate-400">ยอดตั้งต้น (ณ 6 ม.ค. 2570)</div><div class="text-lg font-bold text-slate-100">${hasOpening ? formatMoney(s.openingBank) : 'ยังไม่ได้ตั้งค่า'}</div></div>
-          <div class="rounded-xl bg-slate-900 border border-slate-700 p-3"><div class="text-xs text-slate-400">โอนกำไรเข้าสะสม (ปี 2570)</div><div class="text-lg font-bold text-sky-300">${formatMoney(sinceTotal)}</div></div>
-          <div class="rounded-xl bg-slate-900 border border-sky-400/60 p-3"><div class="text-xs text-slate-400">ยอดบัญชีธนาคารตอนนี้</div><div class="text-lg font-bold text-emerald-300">${hasOpening || sinceTotal ? formatMoney(balance) : '-'}</div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          ${tile('เงินสดในร้านตอนนี้ (คำนวณ)', formatMoney(cash), 'text-amber-300', 'border-amber-400/50')}
+          ${tile('เงินสำรอง ' + fmtNum(RESERVE_TARGET), reserveOk ? '✅ ครบ' : '⚠️ ขาด ' + fmtNum(RESERVE_TARGET - cash), reserveOk ? 'text-emerald-300' : 'text-rose-300')}
+          ${tile('เงินสดส่วนที่เป็นกำไร (ยังไม่โอน)', formatMoney(Math.max(0, profitCash)), 'text-emerald-300')}
         </div>
-        <div class="space-y-1">${listHTML}</div>
-        <div class="text-xs text-slate-400">การโอนกำไรไม่นับเป็นรายจ่าย ไม่กระทบกำไรขาดทุน</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          ${tile('บัญชีกำไรธนาคาร', formatMoney(bank), 'text-sky-300')}
+          ${tile('กำไรสะสมจริง (ธนาคาร + เงินสดส่วนกำไร)', formatMoney(accumulated), 'text-emerald-300', 'border-emerald-400/50')}
+          ${tile('ต้นทุนร้าน', formatMoney(cost), 'text-rose-300')}
+          ${tile(gap > 0 ? 'ยังไม่คืนทุนอีก' : 'คืนทุนแล้ว เกินทุน', formatMoney(Math.abs(gap)), gap > 0 ? 'text-rose-300' : 'text-emerald-300', gap > 0 ? 'border-rose-400/60' : 'border-emerald-400/60')}
+        </div>
+        <div class="text-xs text-slate-300">fix cost ที่ยังไม่จ่ายในรอบนี้ ${formatMoney(fxRem)} · กำไรสะสมหลังหัก fix cost ค้างจ่าย <span class="font-bold ${afterFix >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${formatMoney(afterFix)}</span></div>
+        ${(adjHTML || trHTML) ? `<div class="space-y-1 border-t border-slate-700 pt-2">${adjHTML}${trHTML}</div>` : ''}
+        <div class="text-xs text-slate-400">ยอดอ้างอิง: เงินสดในร้าน ${fmtNum(an.cash.amount)} ฿ (เช้าวันที่ ${escapeHTML(an.cash.date)}) · บัญชีกำไรธนาคาร ${fmtNum(an.bank.amount)} ฿ (ณ ${escapeHTML(an.bank.date)}) · หลังจากนั้นโปรแกรมบวกลบรายการที่บันทึกให้ · เมื่อนับเงินสดจริงแล้วกด "นับเงินสด" เพื่อดูส่วนต่างและปรับให้ตรง · การโอนกำไรและการปรับยอดไม่นับเป็นรายรับรายจ่าย</div>
       </div>`;
+    }
+
+    /* ===== นับเงินสด (ดูส่วนต่าง + ปรับยอดให้ตรงจริง) ===== */
+    function openCashCountModal() {
+      const computed = cashAt(todayISO());
+      const cash = computed === null ? appState.anchors.cash.amount : computed;
+      document.getElementById('cashCountBody').innerHTML = `
+        <div class="rounded-xl bg-slate-900 border border-amber-400/50 p-3"><div class="text-xs text-slate-400">เงินสดที่โปรแกรมคำนวณได้ตอนนี้</div><div class="text-xl font-bold text-amber-300" id="cnComputed" data-v="${cash}">${formatMoney(cash)}</div></div>
+        <div>
+          <label class="block text-sm font-medium text-sky-200 mb-1">เงินสดที่นับได้จริง (บาท)</label>
+          <input type="number" step="0.01" min="0" id="cnInput" oninput="updateCountDiff()" placeholder="ใส่ยอดที่นับได้จริง" class="input-dark w-full font-semibold text-sky-300" />
+        </div>
+        <div id="cnDiff" class="text-base font-bold"></div>
+        <div class="text-xs text-slate-400">ถ้ามีส่วนต่าง โปรแกรมจะบันทึกเป็น "รายการปรับยอดเงินสด" เพื่อให้เงินสดตรงกับของจริง ไม่นับเป็นรายรับหรือรายจ่าย (ส่วนต่างที่ไม่ใช่ 0 แปลว่ามีรายการที่บันทึกขาดหรือผิด ควรตรวจย้อนหลัง)</div>`;
+      document.getElementById('cashCountModal').classList.remove('hidden');
+    }
+
+    function closeCashCountModal() { document.getElementById('cashCountModal').classList.add('hidden'); }
+
+    function updateCountDiff() {
+      const comp = parseFloat(document.getElementById('cnComputed')?.dataset.v) || 0;
+      const raw = document.getElementById('cnInput')?.value;
+      const el = document.getElementById('cnDiff');
+      if (!el) return;
+      if (raw === '' || raw === undefined) { el.textContent = ''; return; }
+      const diff = round2((parseFloat(raw) || 0) - comp);
+      if (Math.abs(diff) < 0.005) { el.className = 'text-base font-bold text-emerald-300'; el.textContent = '✅ ตรงกับที่คำนวณ'; }
+      else if (diff > 0) { el.className = 'text-base font-bold text-emerald-300'; el.textContent = `เงินเกิน ${formatMoney(diff)} (นับได้มากกว่าที่คำนวณ)`; }
+      else { el.className = 'text-base font-bold text-rose-300'; el.textContent = `เงินขาด ${formatMoney(Math.abs(diff))} (นับได้น้อยกว่าที่คำนวณ)`; }
+    }
+
+    function confirmCashCount() {
+      const raw = document.getElementById('cnInput')?.value;
+      if (raw === '' || raw === undefined) { alert('กรุณาใส่ยอดเงินสดที่นับได้จริง'); return; }
+      const counted = round2(parseFloat(raw) || 0);
+      const comp = cashAt(todayISO());
+      const base = comp === null ? appState.anchors.cash.amount : comp;
+      const diff = round2(counted - base);
+      if (Math.abs(diff) >= 0.005) {
+        appState.transactions.unshift({
+          id: 'tx-adj-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          type: 'adjust',
+          date: getTodayDDMMYYYY(),
+          title: 'ปรับยอดเงินสดให้ตรงจริง',
+          amount: diff,
+          channel: 'เงินสด',
+          category: 'ปรับยอด',
+          note: `นับจริง ${fmtNum(counted)} · โปรแกรมคำนวณ ${fmtNum(base)}`
+        });
+      }
+      saveState();
+      closeCashCountModal();
+      renderSummaryPage();
+      if (currentPage === 'ledger') renderLedger();
     }
 
     function renderBankBox() {
@@ -2746,6 +2990,10 @@ function doPost(e) {
     function openYearSetupModal() {
       const s = appState.yearSetup;
       document.getElementById('setupBank').value = s.openingBank === null ? '' : s.openingBank;
+      document.getElementById('setupCashAmt').value = appState.anchors.cash.amount;
+      document.getElementById('setupCashDate').value = appState.anchors.cash.date;
+      document.getElementById('setupBankAmt').value = appState.anchors.bank.amount;
+      document.getElementById('setupBankDate').value = appState.anchors.bank.date;
       document.getElementById('setupCost').value = s.openingCost;
       document.getElementById('setupRent').value = appState.fixCost.rent;
       setupDraftCreditors = s.creditors.map(c => ({ name: c.name, amount: c.amount }));
@@ -2776,12 +3024,19 @@ function doPost(e) {
       const bank = bankRaw === '' ? null : Math.round((parseFloat(bankRaw) || 0) * 100) / 100;
       const cost = Math.round((parseFloat(document.getElementById('setupCost').value) || 0) * 100) / 100;
       const rent = Math.round((parseFloat(document.getElementById('setupRent').value) || 0) * 100) / 100;
+      const cashAmt = Math.round((parseFloat(document.getElementById('setupCashAmt').value) || 0) * 100) / 100;
+      const bankAmt = Math.round((parseFloat(document.getElementById('setupBankAmt').value) || 0) * 100) / 100;
+      const cashDate = document.getElementById('setupCashDate').value.trim();
+      const bankDate = document.getElementById('setupBankDate').value.trim();
+      const okD = d => /^\d{2}\/\d{2}\/\d{4}$/.test(d) && !!ddmmyyyyToISO(d);
+      if (!okD(cashDate) || !okD(bankDate)) { alert('กรุณากรอกวันที่ของยอดอ้างอิงในรูปแบบ วว/ดด/ปปปป (ค.ศ.) เช่น 17/12/2026'); return; }
       if (cost <= 0) { alert('กรุณากรอกต้นทุนร้านที่มากกว่า 0'); return; }
       if (rent <= 0) { alert('กรุณากรอกค่าเช่าที่มากกว่า 0'); return; }
       const creditors = setupDraftCreditors
         .map(c => ({ name: String(c.name || '').trim(), amount: Math.round((Number(c.amount) || 0) * 100) / 100 }))
         .filter(c => c.name);
-      appState.yearSetup = { openingBank: bank, openingCost: cost, creditors };
+      appState.yearSetup = { openingBank: bank, openingCost: cost, creditors, bankTouched: true };
+      appState.anchors = { cash: { date: cashDate, amount: cashAmt }, bank: { date: bankDate, amount: bankAmt } };
       appState.fixCost = Object.assign({}, appState.fixCost, { rent });
       saveState();
       closeYearSetupModal();
@@ -3235,7 +3490,7 @@ function doPost(e) {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-base font-bold text-sky-300">🏁 คืนทุนร้าน (ตั้งแต่เปิดร้าน)</div>
           <div class="flex items-center gap-2 flex-wrap"><div class="text-sm font-bold ${done ? 'text-emerald-300' : 'text-rose-300'}">${done ? '✅ คืนทุนแล้ว ร้านได้กำไรจริงแล้ว' : 'เหลืออีก ' + fmtNum(Math.abs(netPL)) + ' บาทถึงจะคืนทุน'}</div>
-          <button type="button" onclick="openYearSetupModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-600">⚙️ ตั้งค่าปี 2570 / เจ้าหนี้</button></div>
+          <button type="button" onclick="openYearSetupModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-600">⚙️ ตั้งยอดอ้างอิง / เจ้าหนี้</button></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div class="rounded-xl bg-slate-900 border border-slate-700 p-3"><div class="text-xs text-slate-400">กำไรสะสม (ก่อนหักต้นทุนร้าน)</div><div class="text-lg font-bold text-emerald-300">${formatMoney(cumProfit)}</div></div>
@@ -3271,26 +3526,26 @@ function doPost(e) {
         </tr>`;
       }).join('');
       const bankNote = s.openingBank === null
-        ? '<div class="rounded-lg border border-amber-400/60 bg-amber-950/40 px-3 py-2 text-sm font-bold text-amber-300">⚠️ ยังไม่ได้ตั้งยอดเงินในธนาคาร ณ 6 ม.ค. 2570 — กด "ตั้งค่าปี 2570" เพื่อกรอก</div>' : '';
+        ? '<div class="text-xs text-slate-400">ยอดตั้งต้นคำนวณอัตโนมัติจากยอดอ้างอิงจริง (บัญชีกำไรธนาคาร + เงินสดส่วนเกินเงินสำรอง ณ สิ้นวันที่ 5 ม.ค. 2570)</div>' : '';
       return `<div class="panel-card p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-base font-bold text-sky-300">🏁 คืนทุนร้าน (ปีบัญชี 2570)</div>
           <div class="flex items-center gap-2 flex-wrap">
             <div class="text-sm font-bold ${done ? 'text-emerald-300' : 'text-rose-300'}">${done ? '✅ คืนทุนแล้ว ร้านได้กำไรจริงแล้ว' : 'เหลืออีก ' + fmtNum(Math.abs(parts.netPL)) + ' บาทถึงจะคืนทุน'}</div>
-            <button type="button" onclick="openYearSetupModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-600">⚙️ ตั้งค่าปี 2570 / เจ้าหนี้</button>
+            <button type="button" onclick="openYearSetupModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-600">⚙️ ตั้งยอดอ้างอิง / เจ้าหนี้</button>
           </div>
         </div>
         ${bankNote}
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
-          <div class="rounded-xl bg-slate-900 border border-slate-700 p-3"><div class="text-xs text-slate-400">ยอดตั้งต้น (ธนาคาร − ${fmtNum(RESERVE_TARGET)} เงินสำรอง)</div><div class="text-lg font-bold text-slate-100">${formatMoney(parts.openingNet)}</div></div>
+          <div class="rounded-xl bg-slate-900 border border-slate-700 p-3"><div class="text-xs text-slate-400">ยอดตั้งต้น (กำไรสะสมจริง ณ 5 ม.ค. 2570)</div><div class="text-lg font-bold text-slate-100">${formatMoney(parts.openingNet)}</div></div>
           <div class="rounded-xl bg-slate-900 border border-slate-700 p-3"><div class="text-xs text-slate-400">กำไรปี 2570 (ก่อนหักต้นทุนร้าน)</div><div class="text-lg font-bold ${parts.opProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${formatMoney(parts.opProfit)}</div></div>
           <div class="rounded-xl bg-slate-900 border border-slate-700 p-3"><div class="text-xs text-slate-400">ต้นทุนร้าน</div><div class="text-lg font-bold text-rose-300">${formatMoney(parts.cost)}</div></div>
           <div class="rounded-xl bg-slate-900 border ${done ? 'border-emerald-400' : 'border-rose-400'} p-3"><div class="text-xs text-slate-400">กำไรสะสมหักต้นทุนร้านแล้ว</div><div class="text-lg font-bold ${done ? 'text-emerald-300' : 'text-rose-300'}">${(parts.netPL > 0 ? '+' : '') + formatMoney(parts.netPL)}</div></div>
         </div>
         <div class="h-3 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${done ? 'bg-emerald-400' : 'bg-sky-400'}" style="width:${pct}%"></div></div>
-        <div class="text-xs text-slate-300">คืนทุนแล้ว ${pct}% ของต้นทุนร้าน (นับ ยอดตั้งต้นจากธนาคาร + กำไรปี 2570 ไม่รวมรายการปี 2569)</div>
+        <div class="text-xs text-slate-300">คืนทุนแล้ว ${pct}% ของต้นทุนร้าน (นับ ยอดตั้งต้นกำไรสะสมจริง + กำไรปี 2570 ไม่รวมรายการปี 2569)</div>
         ${credRows ? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-xs text-slate-300"><tr class="border-b border-slate-700"><th class="text-left py-1.5 pr-2">เจ้าหนี้เงินลงทุน</th><th class="text-right py-1.5 px-2">ยอดค้างยกมา</th><th class="text-right py-1.5 px-2">จ่ายคืนปี 2570</th><th class="text-right py-1.5 pl-2">ค้างคืน</th></tr></thead><tbody>${credRows}</tbody></table></div>` : ''}
-        <div class="text-xs text-slate-400">แก้ไขยอดเจ้าหนี้และต้นทุนร้านได้ที่ปุ่ม "ตั้งค่าปี 2570 / เจ้าหนี้" · เมื่อจ่ายคืน ให้บันทึกในหน้ารายจ่าย หมวด "จ่ายคืนเงินลงทุน" (ไม่นับเป็นรายจ่ายของร้าน)</div>
+        <div class="text-xs text-slate-400">แก้ไขยอดเจ้าหนี้และต้นทุนร้านได้ที่ปุ่ม "ตั้งยอดอ้างอิง / เจ้าหนี้" · เมื่อจ่ายคืน ให้บันทึกในหน้ารายจ่าย หมวด "จ่ายคืนเงินลงทุน" (ไม่นับเป็นรายจ่ายของร้าน)</div>
       </div>`;
     }
 
@@ -3315,7 +3570,8 @@ function doPost(e) {
       let capexTotal = 0, netPL, cumProfit, parts = null;
       if (scopeCur) {
         const s = appState.yearSetup;
-        const openingNet = s.openingBank === null ? 0 : round2(s.openingBank - RESERVE_TARGET);
+        const autoNet = autoOpeningNet();
+        const openingNet = s.openingBank !== null ? s.openingBank : (autoNet === null ? 0 : autoNet);
         const opProfit = round2(totalIncome - totalExpense);
         cumProfit = round2(openingNet + opProfit);
         netPL = round2(cumProfit - s.openingCost);
@@ -3326,6 +3582,9 @@ function doPost(e) {
         cumProfit = round2(totalIncome - (totalExpense - capexTotal));
       }
       const marginPct = totalIncome > 0 ? Math.round((netPL / totalIncome) * 10000) / 100 : 0;
+      const isMonth = summaryFilterMode === 'month';
+      const fxInfo = isMonth ? (() => { const mk = mmyyyyToISO(document.getElementById('sumMonthInput')?.value || currentCycleMMYYYY()); return mk ? computeFixCost(mk) : null; })() : null;
+      const displayPL = fxInfo ? round2(netPL - fxInfo.totalRemaining) : netPL;
 
       document.getElementById('sumTotalIncome').textContent = formatMoney(totalIncome);
       document.getElementById('sumIncomeCount').textContent = `${incomes.length} รายการ`;
@@ -3345,7 +3604,7 @@ function doPost(e) {
       } else {
         setTxt('sumIncomeLabel', isAll ? 'รายรับรวม ตั้งแต่เปิดร้าน' : 'รายรับรวม');
         setTxt('sumExpenseLabel', isAll ? 'รายจ่ายรวม + ต้นทุนร้าน' : 'รายจ่ายรวม (ไม่รวมต้นทุนร้าน)');
-        setTxt('sumProfitLabel', isAll ? 'กำไร / ขาดทุน สะสมตั้งแต่เปิดร้าน' : 'สรุปขาดทุน หรือ กำไร');
+        setTxt('sumProfitLabel', isAll ? 'กำไร / ขาดทุน สะสมตั้งแต่เปิดร้าน' : (isMonth ? 'กำไรหลังหัก fix cost (ที่ยังไม่จ่าย)' : 'สรุปขาดทุน หรือ กำไร'));
       }
 
       const plCard = document.getElementById('netProfitLossCard');
@@ -3353,26 +3612,26 @@ function doPost(e) {
       const plText = document.getElementById('sumNetProfitLoss');
       const marginEl = document.getElementById('sumProfitMargin');
 
-      plText.textContent = (netPL > 0 ? '+' : '') + formatMoney(netPL);
+      plText.textContent = (displayPL > 0 ? '+' : '') + formatMoney(displayPL);
       if (scopeCur) {
-        marginEl.textContent = appState.yearSetup.openingBank === null
-          ? 'ยังไม่ได้ตั้งยอดเงินธนาคาร — กดตั้งค่าปี 2570'
-          : `ยอดตั้งต้น ${fmtNum(parts.openingNet)} + กำไรปี 2570 ${fmtNum(parts.opProfit)} − ต้นทุนร้าน ${fmtNum(parts.cost)}`;
+        marginEl.textContent = `ยอดตั้งต้น ${fmtNum(parts.openingNet)} + กำไรปี 2570 ${fmtNum(parts.opProfit)} − ต้นทุนร้าน ${fmtNum(parts.cost)}`;
       } else if (isAll && capexTotal) {
         marginEl.textContent = netPL >= 0 ? 'คืนทุนแล้ว ร้านได้กำไรจริงแล้ว' : `เหลืออีก ${fmtNum(Math.abs(netPL))} บาทถึงจะคืนทุน`;
+      } else if (fxInfo) {
+        marginEl.textContent = `กำไรจริงก่อนหัก fix cost ${(netPL > 0 ? '+' : '') + fmtNum(netPL)} บาท · fix cost ที่ยังไม่จ่าย ${fmtNum(fxInfo.totalRemaining)} บาท`;
       } else {
         marginEl.textContent = `อัตรากำไรสุทธิ ${marginPct.toFixed(2)}%`;
       }
 
-      if (netPL > 0) {
+      if (displayPL > 0) {
         plCard.className = 'panel-card p-5 border-2 border-emerald-400 bg-emerald-950/35';
         plBadge.className = 'px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950';
-        plBadge.textContent = isAll ? 'กำไรสะสม' : 'กำไรสุทธิ';
+        plBadge.textContent = isAll ? 'กำไรสะสม' : (isMonth ? 'ถึง fix cost แล้ว' : 'กำไรสุทธิ');
         plText.className = 'text-3xl font-bold mt-1 text-emerald-300';
-      } else if (netPL < 0) {
+      } else if (displayPL < 0) {
         plCard.className = 'panel-card p-5 border-2 border-rose-400 bg-rose-950/35';
         plBadge.className = 'px-3 py-0.5 rounded-full text-xs font-bold bg-rose-500 text-white';
-        plBadge.textContent = isAll ? 'ยังไม่คืนทุน' : 'ขาดทุนสุทธิ';
+        plBadge.textContent = isAll ? 'ยังไม่คืนทุน' : (isMonth ? 'ยังไม่ถึง fix cost' : 'ขาดทุนสุทธิ');
         plText.className = 'text-3xl font-bold mt-1 text-rose-300';
       } else {
         plCard.className = 'panel-card p-5 border-2 border-slate-500 bg-slate-900';
@@ -3620,6 +3879,23 @@ function doPost(e) {
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.mergeTransactions)) {
+            // โหมดเพิ่มรายการ: เพิ่มเฉพาะรายการใหม่ ไม่ทับข้อมูลเดิม
+            const key = t => [t.date, t.type, t.title, Number(t.amount), t.receivedDate || ''].join('|');
+            const have = new Set((appState.transactions || []).map(key));
+            const ids = new Set((appState.transactions || []).map(t => t.id));
+            let added = 0, skipped = 0;
+            parsed.mergeTransactions.forEach(t => {
+              if (have.has(key(t)) || ids.has(t.id)) { skipped++; return; }
+              appState.transactions.push(t); have.add(key(t)); ids.add(t.id); added++;
+            });
+            appState.updatedAt = new Date().toISOString();
+            saveState();
+            refreshAllUI();
+            showSyncStatus(`เพิ่มรายการใหม่ ${added} รายการ (ข้ามรายการที่มีอยู่แล้ว ${skipped})`);
+            alert(`เพิ่มรายการใหม่ ${added} รายการ\nข้ามรายการที่มีอยู่แล้ว ${skipped} รายการ`);
+            return;
+          }
           const incoming = parsed.data ? parsed.data : parsed;
           if (!applyIncomingStateData(incoming)) {
             throw new Error('โครงสร้างไฟล์สำรองไม่ถูกต้อง');
